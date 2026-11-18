@@ -1,48 +1,23 @@
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
-import { CopyToast } from "@/components/copy-toast";
-import ThemeColor from "@/components/theme-color";
-import { BROWSER_THEME_COLOR } from "@/lib/browser-theme-color";
+import { Geist_Mono } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  display: "swap",
-});
-
-const title = "Normal Things Company";
-const description =
-  "Normal Things Company takes care of the software we use every day, with humility and a deep love for the craft.";
+const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-mono", weight: ["400", "500", "600"] });
 
 export const metadata: Metadata = {
-  title,
-  description,
-  openGraph: {
-    title,
-    description,
-    type: "website",
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
+  title: "Normal Things Co.",
+  description: "A small studio making normal things.",
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: BROWSER_THEME_COLOR.light },
-    { media: "(prefers-color-scheme: dark)", color: BROWSER_THEME_COLOR.dark },
-  ],
+  themeColor: "#000000",
+  colorScheme: "dark",
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${inter.variable} h-full`}>
-      <body className={`${inter.className} min-h-full bg-background antialiased`}>
-        {children}
-        <CopyToast />
-        <ThemeColor />
-      </body>
+    <html lang="en" className={mono.variable}>
+      <body>{children}</body>
     </html>
   );
 }

@@ -1,6 +1,8 @@
-# Normal Things Company
+# Normal Things Co.
 
-Public letter site for Normal Things Company. The layout matches the Figma desktop and mobile frames. The handwritten logo draws along its vector paths on load. Selecting text copies it to the clipboard.
+A purely visual studio site. One raymarched sea creature per project, all swimming up.
+Scroll (wheel, swipe or arrow keys) steps to the next creature with a morph; positions are closed and the list loops. Click (or press Enter) cycles the render style:
+`ray.trace()` → `ascii.cast()` → `thermal.scan()`.
 
 ## Run locally
 
@@ -9,14 +11,14 @@ npm install
 npm run dev
 ```
 
-Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
+Open [http://localhost:43123](http://localhost:43123).
 
-## Stack
+## Where things live
 
-- Next.js and TypeScript
-- Tailwind CSS
-- Inter from [Google Fonts](https://fonts.google.com/specimen/Inter) via `next/font`
-- Logo vectors exported from Figma
+- `lib/projects.ts` — the projects, their creature and their HUD words.
+- `lib/shaders.ts` — the creatures (signed distance fields), bloom, and the render styles.
+- `lib/engine.ts` — WebGL2 pipeline, scroll morph, mode transitions, adaptive quality.
+- `lib/hud.ts` — the tracking overlay.
+- `components/studio.tsx` — mounts the stage and wires scroll, pointer and click.
 
-Desktop: centered letter, 620px text column, 17px type.  
-Mobile: same type and logo, content starts from the top with 16px side padding.
+No 3D models and no rendering library: each creature is a function in the scene shader.
