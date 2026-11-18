@@ -58,7 +58,7 @@ float smin(float a, float b, float k) {
 // The eel lives in its own space, head up along +y. Its centreline is an
 // analytic travelling wave, so the body is one smooth field: no segments.
 // These constants are mirrored in engine.ts for the HUD anchors.
-const float EEL_TOP = 1.22;
+const float EEL_TOP = 1.1;
 const float EEL_LEN = 2.6;
 
 vec2 eelCentre(float s) {

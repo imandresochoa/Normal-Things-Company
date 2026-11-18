@@ -8,6 +8,7 @@ export function Studio() {
   const glRef = useRef<HTMLCanvasElement>(null);
   const hudRef = useRef<HTMLCanvasElement>(null);
   const engineRef = useRef<Engine | null>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const [project, setProject] = useState(0);
   const [failed, setFailed] = useState(false);
 
@@ -21,6 +22,22 @@ export function Studio() {
       return;
     }
     engineRef.current = engine;
+
+    // The HUD keeps out of the page's own text (wordmark and readouts).
+    const measure = () => {
+      const pad = 14;
+      const rects = Array.from(stageRef.current?.querySelectorAll(".mark, .readout") ?? []).map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const r = range.getBoundingClientRect();
+        return { x0: r.left - pad, y0: r.top - pad, x1: r.right + pad, y1: r.bottom + pad };
+      });
+      engine.setAvoid(rects);
+    };
+    measure();
+    document.fonts?.ready.then(measure);
+    const observer = new MutationObserver(measure);
+    observer.observe(stageRef.current!, { characterData: true, childList: true, subtree: true });
 
     // Wheel: one step per gesture. Trackpad inertia keeps firing events
     // after the fingers lift, so a new step needs a pause or a clear push.
@@ -51,6 +68,7 @@ export function Studio() {
     window.addEventListener("touchstart", onTouchStart, { passive: true });
     window.addEventListener("touchmove", onTouchMove, { passive: true });
     window.addEventListener("resize", engine.resize);
+    window.addEventListener("resize", measure);
     window.addEventListener("pointermove", onMove, { passive: true });
     window.addEventListener("keydown", onKey);
     return () => {
@@ -58,6 +76,8 @@ export function Studio() {
       window.removeEventListener("touchstart", onTouchStart);
       window.removeEventListener("touchmove", onTouchMove);
       window.removeEventListener("resize", engine.resize);
+      window.removeEventListener("resize", measure);
+      observer.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("keydown", onKey);
       engine.destroy();
@@ -67,7 +87,7 @@ export function Studio() {
 
   return (
     <main>
-      <div className="stage" onClick={() => engineRef.current?.nextMode()}>
+      <div ref={stageRef} className="stage" onClick={() => engineRef.current?.nextMode()}>
         <canvas ref={glRef} className="layer" aria-hidden />
         <canvas ref={hudRef} className="layer" aria-hidden />
         <h1 className="mark">Normal Things Co.</h1>

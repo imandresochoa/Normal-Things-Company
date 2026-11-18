@@ -1,8 +1,8 @@
-import { Hud, type Pt } from "./hud";
+import { Hud, type Pt, type Rect } from "./hud";
 import { MODES, PROJECTS } from "./projects";
 import { BLUR, COMPOSITE, SCENE, VERT } from "./shaders";
 
-const EEL_TOP = 1.22;
+const EEL_TOP = 1.1;
 const EEL_LEN = 2.6;
 const FOCAL = 3.0;
 const CAM_Z = 4.4;
@@ -125,6 +125,11 @@ export class Engine {
 
   get busy() {
     return this.trans > 0;
+  }
+
+  /** Screen rectangles (CSS px) the HUD must keep clear, e.g. the wordmark. */
+  setAvoid(rects: Rect[]) {
+    this.hud.setAvoid(rects);
   }
 
   setPointer(x: number, y: number) {
@@ -254,7 +259,7 @@ export class Engine {
     const yaw = t * 0.14 + this.mouse.x * 0.35;
     const pitch = 0.16 + this.mouse.y * 0.2;
     const tilt = 0.08 * Math.sin(t * 0.5);
-    const pos: V3 = [0, 0.28 + 0.06 * Math.sin(t * 0.8), 0];
+    const pos: V3 = [0, 0.15 + 0.06 * Math.sin(t * 0.8), 0];
     const world = (p: V3) => rotY(rotX(rotZ(p, tilt), pitch), yaw);
     // rows of local→world; uploaded as columns it becomes world→local
     const cx = world([1, 0, 0]), cy = world([0, 1, 0]), cz = world([0, 0, 1]);

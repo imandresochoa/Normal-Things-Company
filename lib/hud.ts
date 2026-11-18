@@ -2,6 +2,8 @@
 // ride on points of the creature. Drawn on a 2D canvas above the GL stage.
 
 export type Pt = { x: number; y: number };
+/** Screen rectangle the overlay must stay out of (the wordmark, the readouts). */
+export type Rect = { x0: number; y0: number; x1: number; y1: number };
 
 type Tracker = {
   anchor: number;
@@ -26,6 +28,7 @@ export class Hud {
   private counter = 11900 + Math.floor(Math.random() * 90);
   private words: string[] = [];
   private font = "monospace";
+  private avoid: Rect[] = [];
 
   constructor(private canvas: HTMLCanvasElement, private count = 5) {
     this.ctx = canvas.getContext("2d")!;
@@ -33,6 +36,21 @@ export class Hud {
 
   setFont(family: string) {
     this.font = family;
+  }
+
+  setAvoid(rects: Rect[]) {
+    this.avoid = rects;
+  }
+
+  /** Vertical nudge that takes a box out of every reserved rectangle. */
+  private clear(x0: number, y0: number, x1: number, y1: number, h: number): number {
+    let dy = 0;
+    for (const r of this.avoid) {
+      if (x1 < r.x0 || x0 > r.x1 || y1 + dy < r.y0 || y0 + dy > r.y1) continue;
+      // reserved text sits on the top or bottom edge: move toward the middle
+      dy = (r.y0 + r.y1) / 2 < h / 2 ? r.y1 - y0 : r.y0 - y1;
+    }
+    return dy;
   }
 
   /** Swap the vocabulary; live trackers die off quickly and respawn with it. */
@@ -95,23 +113,27 @@ export class Hud {
       let a = alpha;
       if (age < 0.18 || left < 0.14) a *= Math.random() < 0.5 ? 0.25 : 1;
       const p = anchors[t.anchor % anchors.length];
-      const cx = p.x, cy = p.y;
       const b = t.box * scale;
+      const cx = p.x;
+      const cy = p.y + this.clear(p.x - b, p.y - b, p.x + b, p.y + b, h);
+      const sats = t.sats.map((s) => {
+        const sx = cx + s.dx * scale, ss = s.s * scale, y = cy + s.dy * scale;
+        return { sx, ss, sy: y + this.clear(sx - ss / 2, y - ss / 2, sx + ss / 2, y + ss / 2, h) };
+      });
 
       // linked squares
       ctx.strokeStyle = `rgba(225,235,255,${0.5 * a})`;
       ctx.fillStyle = `rgba(235,242,255,${0.9 * a})`;
       ctx.beginPath();
       let prev: Pt | null = null;
-      for (const s of t.sats) {
-        const sx = cx + s.dx * scale, sy = cy + s.dy * scale, ss = s.s * scale;
+      for (const { sx, sy, ss } of sats) {
         ctx.rect(Math.round(sx - ss / 2) + 0.5, Math.round(sy - ss / 2) + 0.5, Math.round(ss), Math.round(ss));
         if (prev) { ctx.moveTo(prev.x, prev.y); ctx.lineTo(sx, sy); }
         prev = { x: sx, y: sy };
       }
       if (prev) { ctx.moveTo(prev.x, prev.y); ctx.lineTo(cx, cy); }
       ctx.stroke();
-      for (const s of t.sats) ctx.fillRect(cx + s.dx * scale - 1, cy + s.dy * scale - 1, 2, 2);
+      for (const { sx, sy } of sats) ctx.fillRect(sx - 1, sy - 1, 2, 2);
 
       // red cross
       ctx.strokeStyle = `rgba(255,60,90,${0.9 * a})`;
@@ -142,11 +164,18 @@ export class Hud {
       const shown = Math.min(full.length, Math.floor(age / 0.022));
       let label = full.slice(0, shown);
       if (shown < full.length) label += SCRAMBLE[Math.floor(Math.random() * SCRAMBLE.length)];
-      const tx = Math.round(cx + t.lx * scale), ty = Math.round(cy + t.ly * scale);
       ctx.font = `500 ${fs}px ${this.font}`;
       if ("letterSpacing" in ctx) (ctx as unknown as { letterSpacing: string }).letterSpacing = "0.06em";
+      const tw = ctx.measureText(label).width;
+      const fullW = Math.max(ctx.measureText(full).width, fs * 9);
+      const tx = Math.round(cx + t.lx * scale);
+      let ty = Math.round(cy + t.ly * scale);
+      // label plus its coordinate line; if it lands on reserved text, hang it under the box
+      if (this.clear(tx - 3, ty - fs, tx + fullW + 3, ty + fs + 2, h) !== 0) {
+        ty = Math.round(cy + b + fs + 8);
+        ty += Math.round(this.clear(tx - 3, ty - fs, tx + fullW + 3, ty + fs + 2, h));
+      }
       if (t.filled) {
-        const tw = ctx.measureText(label).width;
         ctx.fillStyle = `rgba(190,205,235,${0.26 * a})`;
         ctx.fillRect(tx - 3, ty - fs, tw + 6, fs + 4);
       }
