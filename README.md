@@ -1,24 +1,30 @@
 # Normal Things Co.
 
-A purely visual studio site. One raymarched sea creature per project, all swimming up.
-Scroll (wheel, swipe or arrow keys) steps to the next creature with a morph; positions are closed and the list loops. Click (or press Enter) cycles the render style:
-`ray.trace()` → `ascii.cast()` → `thermal.scan()`.
+Web del estudio: una portada con el índice de productos y una landing por producto, con su política de privacidad
+y su página de soporte. Estática, sin cookies ni analítica.
 
-## Run locally
+## Arrancar
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open [http://localhost:43123](http://localhost:43123).
+Abre [http://localhost:43123](http://localhost:43123).
 
-## Where things live
+## Rutas
 
-- `lib/projects.ts` — the projects, their creature and their HUD words.
-- `lib/shaders.ts` — the creatures (signed distance fields), bloom, and the render styles.
-- `lib/engine.ts` — WebGL2 pipeline, scroll morph, mode transitions, adaptive quality.
-- `lib/hud.ts` — the tracking overlay.
-- `components/studio.tsx` — mounts the stage and wires scroll, pointer and click.
+- `/` — el estudio y la lista de productos.
+- `/<producto>` — landing: qué es, qué hace y enlaces de descarga.
+- `/<producto>/privacidad` — política de privacidad (la URL que pide el App Store).
+- `/<producto>/soporte` — preguntas frecuentes y contacto (la URL de soporte del App Store).
+- `/legal` — aviso legal del estudio.
 
-No 3D models and no rendering library: each creature is a function in the scene shader.
+## Añadir un producto
+
+Todo sale de `lib/products.ts`. Un producto sin `landing` aparece en la portada sin enlace; con `landing`, se
+generan sus tres páginas. Un enlace de descarga a `null` se ve como «Próximamente». El icono va en
+`public/<producto>/`.
+
+Los datos del estudio (titular, NIF, correo) están en `lib/site.ts`. Lo que va entre corchetes hay que rellenarlo
+antes de publicar.
