@@ -1,9 +1,9 @@
-// Datos del estudio. Lo que va entre corchetes está pendiente de rellenar antes de publicar.
+// Datos del titular del estudio, para el aviso legal, la privacidad y el contacto.
 
 export const STUDIO = {
   name: "Normal Things Company",
-  owner: "[nombre o razón social]",
-  taxId: "[NIF]",
-  address: "[domicilio]",
-  email: "[correo de contacto]",
+  owner: "Andrés Martín Ochoa Erena",
+  taxId: "21080268D",
+  address: "Calle Ruiz Palacios 39, 28039 Madrid",
+  email: "andresmoer@gmail.com",
 };

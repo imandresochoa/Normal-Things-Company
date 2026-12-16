@@ -30,8 +30,7 @@ The letter ends with the products the studio is building, read from `lib/product
 - `/<product>/privacidad`: privacy policy, the URL App Store Connect asks for.
 - `/<product>/soporte`: FAQ and contact, the support URL for the App Store.
 
-`/legal` is the studio's legal notice. Studio details live in `lib/site.ts`; fill in everything in brackets
-before publishing. Colors, type and spacing come from the foundations in `foundations/tokens.json`.
+`/legal` is the studio's legal notice. The owner's details live in `lib/site.ts`. Colors, type and spacing come from the foundations in `foundations/tokens.json`.
 
 ## Tests
 

@@ -1,3 +1,5 @@
+import { STUDIO } from "@/lib/site";
+
 // Un producto por entrada. Los que tienen `landing` generan /<slug>, /<slug>/privacidad y /<slug>/soporte.
 // Un enlace de descarga a null se muestra como «Próximamente».
 
@@ -77,14 +79,14 @@ export const PRODUCTS: Product[] = [
         sections: [
           {
             title: "Responsable",
-            body: ["[nombre o razón social] · [correo de contacto]"],
+            body: [`${STUDIO.owner} · ${STUDIO.email}`],
           },
           {
             title: "Qué guarda Musgo y dónde",
             list: [
               "Sin cuenta, todo lo que guardas (enlaces, imágenes, notas, recetas) se queda en tu dispositivo. Musgo no lo envía a ningún sitio.",
               "Para completar un enlace, Musgo descarga la página que tú guardas, desde tu dispositivo, para sacar su título, su descripción y su imagen.",
-              "Con cuenta (opcional), Musgo guarda en su servidor tu correo electrónico, tus cards (textos, notas, etiquetas, espacios, recetas) y copias de tus imágenes, para sincronizarlas entre tus dispositivos. El servidor es Supabase, en [región]. Nadie más que tú puede leer tus datos.",
+              "Con cuenta (opcional), Musgo guarda en su servidor tu correo electrónico, tus cards (textos, notas, etiquetas, espacios, recetas) y copias de tus imágenes, para sincronizarlas entre tus dispositivos. El servidor es Supabase, en París (Francia), dentro de la Unión Europea. Nadie más que tú puede leer tus datos.",
             ],
           },
           {
@@ -107,7 +109,7 @@ export const PRODUCTS: Product[] = [
             title: "Tus derechos",
             list: [
               "Puedes borrar tu cuenta desde la app: se borran tu usuario y todas tus cards e imágenes del servidor.",
-              "Para acceder a tus datos, corregirlos, llevártelos o cualquier otra petición, escribe a [correo de contacto].",
+              `Para acceder a tus datos, corregirlos, llevártelos o cualquier otra petición, escribe a ${STUDIO.email}.`,
               "Si no te atendemos bien, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).",
             ],
           },
