@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Footer, Header } from "@/components/chrome";
+import { Page } from "@/components/chrome";
 import { LegalDoc } from "@/components/legal-doc";
 import { getProduct, withLanding } from "@/lib/products";
 
@@ -14,7 +14,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const p = getProduct((await params).product);
-  return p ? { title: `Privacidad de ${p.name}` } : {};
+  return p ? { title: `Privacidad de ${p.name} · Normal Things Company` } : {};
 }
 
 export default async function PrivacyPage({ params }: Props) {
@@ -22,17 +22,15 @@ export default async function PrivacyPage({ params }: Props) {
   if (!p) notFound();
 
   return (
-    <>
-      <Header product={p} />
-      <main>
+    <Page product={p}>
+      <div lang="es">
         <LegalDoc
           eyebrow={p.name}
           title="Política de privacidad"
           updated={p.landing.privacy.updated}
           sections={p.landing.privacy.sections}
         />
-      </main>
-      <Footer product={p} />
-    </>
+      </div>
+    </Page>
   );
 }

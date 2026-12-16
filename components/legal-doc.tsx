@@ -12,26 +12,25 @@ export function LegalDoc({
   sections: LegalSection[];
 }) {
   return (
-    <article className="wrap doc">
-      <p className="eyebrow mono">{eyebrow}</p>
-      <h1 className="doc-title">{title}</h1>
-      {updated && <p className="meta mono">Actualizada el {updated}</p>}
-      {sections.map((s, i) => (
-        <section key={s.title} className="doc-section">
-          <h2 className="doc-h">
-            <span className="mono num">{String(i + 1).padStart(2, "0")}</span>
-            {s.title}
-          </h2>
-          <div className="doc-body">
-            {s.body?.map((p) => <p key={p}>{p}</p>)}
-            {s.list && (
-              <ul>
-                {s.list.map((li) => (
-                  <li key={li}>{li}</li>
-                ))}
-              </ul>
-            )}
-          </div>
+    <article className="ntc-doc">
+      <p className="ntc-web-caption ntc-quiet">{eyebrow}</p>
+      <h1 className="ntc-web-heading">{title}</h1>
+      {updated && <p className="ntc-web-caption ntc-quiet">Actualizada el {updated}</p>}
+      {sections.map((s) => (
+        <section key={s.title} className="ntc-doc-section">
+          <h2 className="ntc-web-heading">{s.title}</h2>
+          {s.body?.map((p) => (
+            <p key={p} className="ntc-web-body">
+              {p}
+            </p>
+          ))}
+          {s.list && (
+            <ul className="ntc-web-body ntc-list">
+              {s.list.map((li) => (
+                <li key={li}>{li}</li>
+              ))}
+            </ul>
+          )}
         </section>
       ))}
     </article>

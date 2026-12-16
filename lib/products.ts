@@ -59,6 +59,10 @@ export const PRODUCTS: Product[] = [
           text: "Una receta enseña ingredientes y pasos. Una imagen se ve grande, sobre su propio color.",
         },
         {
+          title: "Recetas que se leen como recetas",
+          text: "Guarda una receta de una web, una nota o un texto y Musgo separa los ingredientes y los pasos. Lo hace en tu propio dispositivo, con Apple Intelligence.",
+        },
+        {
           title: "Tuyo, en tu dispositivo",
           text: "Sin cuenta, todo se queda en tu Mac o tu iPhone. La sincronización es opcional. Sin anuncios ni analítica.",
         },
@@ -81,6 +85,15 @@ export const PRODUCTS: Product[] = [
               "Sin cuenta, todo lo que guardas (enlaces, imágenes, notas, recetas) se queda en tu dispositivo. Musgo no lo envía a ningún sitio.",
               "Para completar un enlace, Musgo descarga la página que tú guardas, desde tu dispositivo, para sacar su título, su descripción y su imagen.",
               "Con cuenta (opcional), Musgo guarda en su servidor tu correo electrónico, tus cards (textos, notas, etiquetas, espacios, recetas) y copias de tus imágenes, para sincronizarlas entre tus dispositivos. El servidor es Supabase, en [región]. Nadie más que tú puede leer tus datos.",
+            ],
+          },
+          {
+            title: "Recetas",
+            list: [
+              "Si guardas una web que publica su receta en formato estándar (schema.org), Musgo saca de ella los ingredientes y los pasos, sin inteligencia artificial y desde tu dispositivo.",
+              "Si conviertes en receta una nota, un texto o un post, Musgo usa el modelo de Apple Intelligence que funciona dentro de tu dispositivo. El contenido no se envía a Apple, a Normal Things Company ni a nadie más.",
+              "Sin cuenta, tus recetas se quedan en tu dispositivo. Con cuenta, se sincronizan como el resto de tus cards.",
+              "Musgo no guarda en sus registros el contenido de tus recetas ni sus enlaces.",
             ],
           },
           {
@@ -113,6 +126,10 @@ export const PRODUCTS: Product[] = [
           {
             q: "¿Puedo traer lo que tengo en myMind?",
             a: "Sí. Exporta tu mente desde los ajustes de myMind y ábrela desde el botón de importar de la barra lateral de Musgo en el Mac.",
+          },
+          {
+            q: "¿Por qué no puedo convertir algo en receta?",
+            a: "Convertir una nota o un texto en receta necesita Apple Intelligence activado. Las recetas de webs que publican su receta en formato estándar funcionan en cualquier dispositivo.",
           },
           {
             q: "¿Cómo borro mi cuenta?",

@@ -1,42 +1,53 @@
 import Link from "next/link";
+import { logoStrokes } from "@/lib/logo-strokes";
 import { STUDIO } from "@/lib/site";
 
-export function Header({ product }: { product?: { slug: string; name: string } }) {
+type ProductRef = { slug: string; name: string };
+
+/** The handwritten wordmark, drawn still and small, as the way home from every inner page. */
+export function LogoHome() {
   return (
-    <header className="bar">
-      <nav className="wrap bar-row" aria-label="Principal">
-        <Link href="/" className="wordmark">
-          {STUDIO.name}
-        </Link>
-        {product && (
-          <span className="crumbs mono">
-            <span aria-hidden>/</span>
-            <Link href={`/${product.slug}`}>{product.name}</Link>
-          </span>
-        )}
-      </nav>
-    </header>
+    <Link href="/" className="logo-home" aria-label={STUDIO.name}>
+      <svg viewBox="0 0 200 95" fill="none" aria-hidden="true">
+        {logoStrokes.map((s) => (
+          <path
+            key={s.id}
+            d={s.d}
+            stroke="currentColor"
+            strokeWidth="3.6"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        ))}
+      </svg>
+    </Link>
   );
 }
 
-export function Footer({ product }: { product?: { slug: string; name: string } }) {
+export function Footer({ product }: { product?: ProductRef }) {
   return (
-    <footer className="foot">
-      <div className="wrap foot-row mono">
-        <span>
-          © {new Date().getFullYear()} {STUDIO.name}
-        </span>
-        <nav aria-label="Legal" className="foot-links">
-          {product && (
-            <>
-              <Link href={`/${product.slug}/privacidad`}>Privacidad de {product.name}</Link>
-              <Link href={`/${product.slug}/soporte`}>Soporte</Link>
-            </>
-          )}
-          <Link href="/legal">Aviso legal</Link>
-          <a href={`mailto:${STUDIO.email}`}>Contacto</a>
-        </nav>
-      </div>
+    <footer className="ntc-foot ntc-web-caption">
+      {product && (
+        <>
+          <Link href={`/${product.slug}/privacidad`}>Privacidad</Link>
+          <Link href={`/${product.slug}/soporte`}>Soporte</Link>
+        </>
+      )}
+      <Link href="/legal">Aviso legal</Link>
+      <a href={`mailto:${STUDIO.email}`}>Contacto</a>
     </footer>
+  );
+}
+
+/** One reading column, the same width and rhythm as the letter on the home page. */
+export function Page({ product, children }: { product?: ProductRef; children: React.ReactNode }) {
+  return (
+    <div className="ntc-page">
+      <header className="ntc-head">
+        <LogoHome />
+      </header>
+      <main className="ntc-column">{children}</main>
+      <Footer product={product} />
+    </div>
   );
 }
