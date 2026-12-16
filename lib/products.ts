@@ -15,12 +15,21 @@ export type Download = {
   href: string | null;
 };
 
+/** The blurred photographic backdrop behind a scene. */
+export type Tone = "moss" | "ochre" | "mist" | "clay" | "night";
+
+/** Which product mock a scene shows. Mocks live in components/scenes. */
+export type SceneKind = "save" | "search" | "cards" | "recipe" | "private";
+
+export type Feature = { title: string; text: string; tone: Tone; scene: SceneKind };
+
 export type Landing = {
   headline: string;
   summary: string;
   icon: string;
   accent: string;
-  features: { title: string; text: string }[];
+  /** Each feature is one scene of the scrolling story on the landing. */
+  features: Feature[];
   downloads: Download[];
   requirements: string;
   privacy: { updated: string; sections: LegalSection[] };
@@ -50,22 +59,32 @@ export const PRODUCTS: Product[] = [
       features: [
         {
           title: "Guarda desde cualquier sitio",
+          tone: "moss",
+          scene: "save",
           text: "Pega un enlace, arrastra una imagen o compártelo desde el iPhone. Musgo saca el título, la descripción y la imagen.",
         },
         {
           title: "Busca por ideas",
+          tone: "ochre",
+          scene: "search",
           text: "Describe lo que buscas, aunque no recuerdes el nombre. La búsqueda mira en títulos, resúmenes, notas, etiquetas y dominios.",
         },
         {
           title: "Cada card, a su manera",
+          tone: "mist",
+          scene: "cards",
           text: "Una receta enseña ingredientes y pasos. Una imagen se ve grande, sobre su propio color.",
         },
         {
           title: "Recetas que se leen como recetas",
+          tone: "clay",
+          scene: "recipe",
           text: "Guarda una receta de una web, una nota o un texto y Musgo separa los ingredientes y los pasos. Lo hace en tu propio dispositivo, con Apple Intelligence.",
         },
         {
           title: "Tuyo, en tu dispositivo",
+          tone: "night",
+          scene: "private",
           text: "Sin cuenta, todo se queda en tu Mac o tu iPhone. La sincronización es opcional. Sin anuncios ni analítica.",
         },
       ],
