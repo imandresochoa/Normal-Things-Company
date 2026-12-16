@@ -72,18 +72,32 @@ export function Fit({ children }: { children: (compact: boolean) => React.ReactN
   );
 }
 
-export function Window({ compact, children }: { compact: boolean; children: React.ReactNode }) {
+/**
+ * The window. Everything in it sits on a camera that can lean in on what is being used,
+ * like a screen recording that zooms to the pointer, and the frame stays put.
+ */
+export function Window({
+  compact,
+  camera,
+  children,
+}: {
+  compact: boolean;
+  camera: React.Ref<HTMLDivElement>;
+  children: React.ReactNode;
+}) {
   return (
     <div className="mg-window" data-compact={compact || undefined}>
-      {!compact && (
-        <div className="mg-lights" aria-hidden="true">
-          <i />
-          <i />
-          <i />
-        </div>
-      )}
-      {!compact && <Rail />}
-      {children}
+      <div ref={camera} className="mg-camera">
+        {!compact && (
+          <div className="mg-lights" aria-hidden="true">
+            <i />
+            <i />
+            <i />
+          </div>
+        )}
+        {!compact && <Rail />}
+        {children}
+      </div>
     </div>
   );
 }
@@ -122,7 +136,7 @@ export function Header({
   addPressed?: boolean;
 }) {
   const field = (
-    <span className="mg-query">
+    <span className="mg-query" data-aim="query">
       {query ? <span className="mg-typed">{query}</span> : <span className="mg-prompt">Buscar…</span>}
       {caret && <span className="mg-caret" />}
     </span>

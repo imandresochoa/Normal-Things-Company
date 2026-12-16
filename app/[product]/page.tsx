@@ -47,16 +47,7 @@ export default async function ProductPage({ params }: Props) {
         </a>
       </header>
 
-      <section className="land-hero">
-        <Image src={l.icon} alt="" width={120} height={120} className="land-hero-icon" priority />
-        <p className="ntc-web-caption ntc-quiet">
-          {p.kind} · {p.status}
-        </p>
-        <h1 className="land-headline">{l.headline}</h1>
-        <p className="land-summary">{l.summary}</p>
-      </section>
-
-      <Story features={l.features} />
+      <Story features={l.features} headline={l.headline} summary={l.summary} />
 
       <section id="descargar" className="land-end">
         <Image src={l.icon} alt="" width={88} height={88} />
