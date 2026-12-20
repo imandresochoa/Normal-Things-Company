@@ -1,0 +1,278 @@
+{
+  "$description": "Tinta y papel. Paleta de producto: seis neutros cálidos y orange-electric como único acento. Temas claro y gris. Una sola cosa naranja por pantalla.",
+  "$extensions": {
+    "ntc.proportion": {
+      "papel": 54,
+      "arena": 22,
+      "tinta": 9,
+      "piedra": 7,
+      "niebla": 5,
+      "grafito": 2,
+      "accent": 1
+    }
+  },
+  "color": {
+    "primitive": {
+      "ink-paper": {
+        "papel": {
+          "$type": "color",
+          "$value": "#F6F4EE",
+          "$description": "Paper. The canvas of every screen",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.9670 0.0082 91.48)",
+            "ntc.proportion": 54
+          }
+        },
+        "arena": {
+          "$type": "color",
+          "$value": "#E6E1D7",
+          "$description": "Sand. Cards, fields, side bars, chips",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.9109 0.0145 84.58)",
+            "ntc.proportion": 22
+          }
+        },
+        "piedra": {
+          "$type": "color",
+          "$value": "#BEB8AD",
+          "$description": "Stone. Hairlines, dividers, empty tracks",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.7844 0.0168 82.79)",
+            "ntc.proportion": 7
+          }
+        },
+        "niebla": {
+          "$type": "color",
+          "$value": "#777777",
+          "$description": "Fog. Icons and placeholders; never small text on paper",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.5693 0.0000 89.88)",
+            "ntc.proportion": 5
+          }
+        },
+        "grafito": {
+          "$type": "color",
+          "$value": "#333333",
+          "$description": "Graphite. Secondary text; the canvas of the gris theme",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.3211 0.0000 89.88)",
+            "ntc.proportion": 2
+          }
+        },
+        "tinta": {
+          "$type": "color",
+          "$value": "#111111",
+          "$description": "Ink. Primary text, active icons, strong blocks",
+          "$extensions": {
+            "ntc.oklch": "oklch(0.1776 0.0000 89.88)",
+            "ntc.proportion": 9
+          }
+        }
+      }
+    },
+    "semantic": {
+      "claro": {
+        "bg-canvas": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.papel}",
+          "$description": "Backgrounds — the window, the sheet",
+          "$extensions": {
+            "ntc.resolved": "#F6F4EE"
+          }
+        },
+        "bg-surface": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.arena}",
+          "$description": "Backgrounds — cards, fields, chips, side bars",
+          "$extensions": {
+            "ntc.resolved": "#E6E1D7"
+          }
+        },
+        "bg-surface-pressed": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.piedra}",
+          "$description": "Backgrounds — pressed surface (no text on it)",
+          "$extensions": {
+            "ntc.resolved": "#BEB8AD"
+          }
+        },
+        "bg-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-electric.700}",
+          "$description": "Backgrounds — the one primary action, selection or focus",
+          "$extensions": {
+            "ntc.resolved": "#F7452A"
+          }
+        },
+        "text-primary": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.tinta}",
+          "$description": "Text and icons — primary",
+          "$extensions": {
+            "ntc.resolved": "#111111",
+            "ntc.contrast": {
+              "bg-canvas": 17.17,
+              "bg-surface": 14.49
+            }
+          }
+        },
+        "text-secondary": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.grafito}",
+          "$description": "Text and icons — secondary, labels, metadata",
+          "$extensions": {
+            "ntc.resolved": "#333333",
+            "ntc.contrast": {
+              "bg-canvas": 11.49,
+              "bg-surface": 9.7
+            }
+          }
+        },
+        "text-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-electric.900}",
+          "$description": "Text and icons — orange that can be read as text",
+          "$extensions": {
+            "ntc.resolved": "#9F1600",
+            "ntc.contrast": {
+              "bg-canvas": 7.37,
+              "bg-surface": 6.22
+            }
+          }
+        },
+        "text-on-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.tinta}",
+          "$description": "Text and icons — on bg-accent",
+          "$extensions": {
+            "ntc.resolved": "#111111",
+            "ntc.contrast": {
+              "bg-accent": 5.25
+            }
+          }
+        },
+        "icon-muted": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.niebla}",
+          "$description": "Text and icons — idle icons and placeholders, 3:1",
+          "$extensions": {
+            "ntc.resolved": "#777777",
+            "ntc.contrast": {
+              "bg-canvas": 4.07,
+              "bg-surface": 3.44
+            }
+          }
+        },
+        "border-hairline": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.piedra}",
+          "$description": "Borders — decorative hairline",
+          "$extensions": {
+            "ntc.resolved": "#BEB8AD"
+          }
+        }
+      },
+      "gris": {
+        "bg-canvas": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.grafito}",
+          "$description": "Backgrounds — the window, the sheet",
+          "$extensions": {
+            "ntc.resolved": "#333333"
+          }
+        },
+        "bg-surface": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.tinta}",
+          "$description": "Backgrounds — cards, fields, chips, side bars",
+          "$extensions": {
+            "ntc.resolved": "#111111"
+          }
+        },
+        "bg-surface-pressed": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.niebla}",
+          "$description": "Backgrounds — pressed surface (no text on it)",
+          "$extensions": {
+            "ntc.resolved": "#777777"
+          }
+        },
+        "bg-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-electric.700}",
+          "$description": "Backgrounds — the one primary action, selection or focus",
+          "$extensions": {
+            "ntc.resolved": "#F7452A"
+          }
+        },
+        "text-primary": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.papel}",
+          "$description": "Text and icons — primary",
+          "$extensions": {
+            "ntc.resolved": "#F6F4EE",
+            "ntc.contrast": {
+              "bg-canvas": 11.49,
+              "bg-surface": 17.17
+            }
+          }
+        },
+        "text-secondary": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.piedra}",
+          "$description": "Text and icons — secondary, labels, metadata",
+          "$extensions": {
+            "ntc.resolved": "#BEB8AD",
+            "ntc.contrast": {
+              "bg-canvas": 6.41,
+              "bg-surface": 9.58
+            }
+          }
+        },
+        "text-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.orange-electric.900}",
+          "$description": "Text and icons — orange that can be read as text",
+          "$extensions": {
+            "ntc.resolved": "#FF9683",
+            "ntc.contrast": {
+              "bg-canvas": 5.98,
+              "bg-surface": 8.94
+            }
+          }
+        },
+        "text-on-accent": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.tinta}",
+          "$description": "Text and icons — on bg-accent",
+          "$extensions": {
+            "ntc.resolved": "#111111",
+            "ntc.contrast": {
+              "bg-accent": 5.25
+            }
+          }
+        },
+        "icon-muted": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.piedra}",
+          "$description": "Text and icons — idle icons and placeholders, 3:1",
+          "$extensions": {
+            "ntc.resolved": "#BEB8AD",
+            "ntc.contrast": {
+              "bg-canvas": 6.41,
+              "bg-surface": 9.58
+            }
+          }
+        },
+        "border-hairline": {
+          "$type": "color",
+          "$value": "{color.primitive.ink-paper.niebla}",
+          "$description": "Borders — decorative hairline",
+          "$extensions": {
+            "ntc.resolved": "#777777"
+          }
+        }
+      }
+    }
+  }
+}

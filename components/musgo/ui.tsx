@@ -414,7 +414,7 @@ export function Cursor({ aim, down }: { aim: React.Ref<SVGSVGElement>; down: boo
       <path
         d="M5 3.2v15.6l4.2-4 2.6 6.1 2.6-1.1-2.6-6h5.9L5 3.2Z"
         fill="#fff"
-        stroke="#0e0f13"
+        stroke="#111111"
         strokeWidth="1.3"
         strokeLinejoin="round"
       />

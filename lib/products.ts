@@ -55,7 +55,7 @@ export const PRODUCTS: Product[] = [
       summary:
         "Imágenes, webs, posts, vídeos, productos y notas en un mosaico. Musgo los ordena por ti y los encuentra aunque solo recuerdes una idea suelta.",
       icon: "/musgo/icon.svg",
-      accent: "#4cc38a",
+      accent: "#F7452A",
       features: [
         {
           title: "Guarda desde cualquier sitio",

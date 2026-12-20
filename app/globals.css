@@ -824,8 +824,9 @@ body {
   }
 }
 
-/* Musgo's interface inside each scene. Values from App/Sources/Theme.swift: a dark blue-grey
-   canvas, moss-green accent, SF Rounded for the UI and New York italic for big text. */
+/* Musgo's interface inside each scene, in the claro theme of Tinta y papel
+   (foundations/product_tokens.json): paper canvas, sand surfaces, ink text and
+   orange-electric as the only accent. SF Rounded for the UI and New York italic for big text. */
 
 .story-inner,
 .scene-ui {
@@ -847,16 +848,18 @@ body {
 }
 
 .mg-stage {
-  --mg-bg: #0e0f13;
-  --mg-surface: #1a1c23;
-  --mg-raised: #252833;
-  --mg-hairline: rgb(255 255 255 / 0.08);
-  --mg-text: #e6e8ee;
-  --mg-text-2: #8b90a3;
-  --mg-text-3: #5d6275;
-  --mg-accent: #4cc38a;
-  --mg-accent-soft: rgb(76 195 138 / 0.16);
-  --mg-pressed: #30343f;
+  --mg-bg: #F6F4EE;
+  --mg-surface: #E6E1D7;
+  --mg-raised: rgb(190 184 173 / 0.55);
+  --mg-hairline: #BEB8AD;
+  --mg-text: #111111;
+  --mg-text-2: #333333;
+  --mg-text-3: #333333;
+  --mg-accent: #F7452A;
+  --mg-accent-soft: rgb(247 69 42 / 0.14);
+  --mg-accent-text: #9F1600;
+  --mg-on-accent: #111111;
+  --mg-pressed: #BEB8AD;
   --mg-ui: ui-rounded, "SF Pro Rounded", system-ui, -apple-system, sans-serif;
   --mg-serif: ui-serif, "New York", "Iowan Old Style", Georgia, serif;
   position: relative;
@@ -877,9 +880,9 @@ body {
   border-radius: 12px;
   background: var(--mg-bg);
   box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.12) inset,
-    0 30px 80px -24px rgb(0 0 0 / 0.55),
-    0 0 0 1px rgb(0 0 0 / 0.5);
+    0 0 0 0.5px rgb(17 17 17 / 0.1) inset,
+    0 30px 80px -24px rgb(17 17 17 / 0.35),
+    0 0 0 1px rgb(17 17 17 / 0.16);
 }
 
 .mg-window[data-compact] {
@@ -938,7 +941,7 @@ body {
   width: 52px;
   padding-top: 46px;
   padding-bottom: 12px;
-  color: var(--mg-accent);
+  color: var(--mg-text);
 }
 
 .mg-rail-name {
@@ -1019,7 +1022,7 @@ body {
   padding: 0 16px 0 12px;
   border-radius: 999px;
   background: var(--mg-accent);
-  color: rgb(0 0 0 / 0.85);
+  color: var(--mg-on-accent);
   font-size: 14px;
   font-weight: 600;
   transition: filter 100ms ease-out;
@@ -1067,7 +1070,7 @@ body {
 }
 
 .mg-prompt {
-  color: rgb(139 144 163 / 0.75);
+  color: var(--mg-text-2);
 }
 
 .mg-typed {
@@ -1118,7 +1121,7 @@ body {
 }
 
 .mg-tab.is-active {
-  background: #23262f;
+  background: var(--mg-surface);
   color: var(--mg-text);
 }
 
@@ -1216,7 +1219,7 @@ body {
   position: absolute;
   inset: 0;
   border-radius: 6px;
-  box-shadow: inset 0 0 0 3.5px rgb(255 255 255 / 0.22);
+  box-shadow: inset 0 0 0 3.5px rgb(17 17 17 / 0.22);
 }
 
 .mg-media-tile {
@@ -1262,7 +1265,7 @@ body {
   gap: 4px;
   font-size: 11px;
   font-weight: 600;
-  color: var(--mg-accent);
+  color: var(--mg-text-2);
 }
 
 .mg-serif {
@@ -1288,7 +1291,7 @@ body {
 }
 
 .mg-note p {
-  color: rgb(230 232 238 / 0.9);
+  color: var(--mg-text);
 }
 
 .mg-note p.mg-serif {
@@ -1297,7 +1300,7 @@ body {
 }
 
 .mg-accent {
-  color: var(--mg-accent);
+  color: var(--mg-text-2);
 }
 
 .mg-tertiary {
@@ -1311,12 +1314,12 @@ body {
   gap: 10px;
   padding: 14px;
   background: var(--mg-surface);
-  box-shadow: inset 0 3px 0 var(--mg-accent);
+  box-shadow: inset 0 3px 0 var(--mg-hairline);
 }
 
 .mg-tweet p {
   font-size: 11.5px;
-  color: rgb(230 232 238 / 0.85);
+  color: var(--mg-text);
 }
 
 .mg-x {
@@ -1340,7 +1343,7 @@ body {
   font-size: 10px;
   font-weight: 700;
   letter-spacing: 0.06em;
-  color: var(--mg-accent);
+  color: var(--mg-text-2);
 }
 
 .mg-quicknote .mg-eyebrow {
@@ -1365,8 +1368,8 @@ body {
   border-radius: 10px;
   background: var(--mg-surface);
   box-shadow:
-    0 0 0 0.5px rgb(255 255 255 / 0.14) inset,
-    0 18px 50px -10px rgb(0 0 0 / 0.7);
+    0 0 0 0.5px rgb(17 17 17 / 0.1) inset,
+    0 18px 50px -10px rgb(17 17 17 / 0.3);
   opacity: 0;
   translate: 0 -6px;
   scale: 0.97;
@@ -1418,7 +1421,7 @@ body {
   padding: 0 14px;
   border-radius: 999px;
   background: var(--mg-accent);
-  color: rgb(0 0 0 / 0.85);
+  color: var(--mg-on-accent);
   font-weight: 600;
   transition:
     opacity 160ms ease,
@@ -1457,7 +1460,7 @@ body {
   padding: 9px 14px;
   border-radius: 999px;
   background: var(--mg-raised);
-  box-shadow: inset 0 0 0 1px rgb(76 195 138 / 0.5);
+  box-shadow: inset 0 0 0 1px var(--mg-hairline);
   font-size: 12px;
   font-weight: 500;
   opacity: 0;
@@ -1477,7 +1480,7 @@ body {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  border: 1.5px solid rgb(255 255 255 / 0.2);
+  border: 1.5px solid rgb(17 17 17 / 0.15);
   border-top-color: var(--mg-text);
   animation: mg-spin 800ms linear infinite;
 }
@@ -1496,7 +1499,7 @@ body {
   z-index: 5;
   display: grid;
   padding: 22px;
-  background: rgb(0 0 0 / 0.62);
+  background: rgb(17 17 17 / 0.45);
   opacity: 0;
   scale: 0.98;
   transition:
@@ -1520,7 +1523,7 @@ body {
   border-radius: 10px;
   box-shadow:
     inset 0 0 0 1px var(--mg-hairline),
-    0 10px 40px rgb(0 0 0 / 0.5);
+    0 10px 40px rgb(17 17 17 / 0.25);
 }
 
 .mg-window[data-compact] .mg-detail-panel {
@@ -1556,7 +1559,7 @@ body {
   width: 24px;
   height: 24px;
   border-radius: 50%;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.15);
+  box-shadow: inset 0 0 0 1px rgb(17 17 17 / 0.12);
 }
 
 .mg-vibe-similar {
@@ -1567,7 +1570,7 @@ body {
   margin-left: 6px;
   padding: 0 11px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.35);
+  background: rgb(246 244 238 / 0.85);
   font-weight: 600;
 }
 
@@ -1591,7 +1594,7 @@ body {
   display: grid;
   gap: 6px;
   padding: 20px;
-  background: rgb(37 40 51 / 0.6);
+  background: rgb(230 225 215 / 0.85);
 }
 
 .mg-sidebar-title {
@@ -1610,7 +1613,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: rgb(230 232 238 / 0.85);
+  color: var(--mg-text);
 }
 
 .mg-sidebar-body {
@@ -1621,7 +1624,7 @@ body {
 }
 
 .mg-sidebar-body p {
-  color: rgb(230 232 238 / 0.85);
+  color: var(--mg-text);
   line-height: 1.45;
 }
 
@@ -1691,7 +1694,7 @@ body {
 .mg-notecard p {
   font-size: 16px;
   line-height: 1.5;
-  color: rgb(230 232 238 / 0.85);
+  color: var(--mg-text);
 }
 
 .mg-recipe {
@@ -1761,7 +1764,7 @@ body {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background: var(--mg-accent);
+  background: var(--mg-text);
   translate: 0 -2px;
 }
 
@@ -1774,7 +1777,7 @@ body {
   display: grid;
   gap: 12px;
   font-size: 14px;
-  color: rgb(230 232 238 / 0.92);
+  color: var(--mg-text);
 }
 
 .mg-recipe ol li {
@@ -1790,7 +1793,7 @@ body {
   font-size: 20px;
   line-height: 1;
   text-align: right;
-  color: var(--mg-accent);
+  color: var(--mg-text-2);
 }
 
 .mg-recipe ol li span {
@@ -1824,7 +1827,7 @@ body {
   padding: 20px;
   border-radius: 0 0 12px 12px;
   background: var(--mg-surface);
-  box-shadow: 0 20px 60px -10px rgb(0 0 0 / 0.7);
+  box-shadow: 0 20px 60px -10px rgb(17 17 17 / 0.3);
   translate: 0 -100%;
   transition: translate 320ms var(--ease-drawer);
 }
@@ -1846,7 +1849,7 @@ body {
 .mg-sheet-field {
   font-size: 24px;
   font-style: italic;
-  color: rgb(139 144 163 / 0.75);
+  color: var(--mg-text-2);
 }
 
 .mg-sheet p {
@@ -1896,7 +1899,7 @@ body {
   padding: 22px;
   border-radius: 8px;
   background: var(--mg-surface);
-  box-shadow: inset 0 3px 0 var(--mg-accent);
+  box-shadow: inset 0 3px 0 var(--mg-hairline);
 }
 
 .mg-tweet-top {
