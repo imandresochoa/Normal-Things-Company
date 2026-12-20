@@ -152,3 +152,17 @@ test("Musgo's scenes draw the claro theme", () => {
   assert.equal(value("mg-text"), INK_PAPER.tinta);
   assert.equal(value("mg-accent"), rootOrange(700, "light"));
 });
+
+test("nothing of Musgo's old dark theme is left in its scenes", () => {
+  const css = fs.readFileSync(cssPath, "utf8");
+  const scenes = css.slice(css.indexOf("/* Musgo's interface inside each scene"));
+  const musgoDir = path.join(root, "components", "musgo");
+  const sources = fs
+    .readdirSync(musgoDir)
+    .filter((name) => name.endsWith(".tsx"))
+    .map((name) => [name, fs.readFileSync(path.join(musgoDir, name), "utf8")]);
+  const old = /0e0f13|1a1c23|252833|30343f|23262f|4cc38a|76 195 138|230 232 238|139 144 163|255 255 255/i;
+  for (const [name, text] of [["globals.css (Musgo scenes)", scenes], ...sources]) {
+    assert.doesNotMatch(text, old, `${name} still has a color of the old dark theme`);
+  }
+});
