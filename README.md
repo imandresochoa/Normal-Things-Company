@@ -32,6 +32,25 @@ The letter ends with the products the studio is building, read from `lib/product
 
 `/legal` is the studio's legal notice. The owner's details live in `lib/site.ts`. Colors, type and spacing come from the foundations in `foundations/tokens.json`.
 
+### Tinta y papel, the product palette
+
+Every product uses Tinta y papel (`foundations/product_tokens.json`): six warm neutrals and orange-electric as
+the only accent. It has two themes, `claro` (paper canvas) and `gris` (graphite canvas, for dark mode).
+
+| Color | Hex | Share | Use |
+| --- | --- | --- | --- |
+| Papel | `#F6F4EE` | 54% | Canvas |
+| Arena | `#E6E1D7` | 22% | Cards, fields, chips |
+| Tinta | `#111111` | 9% | Primary text, strong blocks |
+| Piedra | `#BEB8AD` | 7% | Hairlines, dividers |
+| Niebla | `#777777` | 5% | Icons, placeholders. Not small text on paper |
+| Grafito | `#333333` | 2% | Secondary text; the gris canvas |
+| orange-electric 700 | `#F7452A` | ≤ 1% | The one primary action, selection or focus |
+
+One orange thing per screen. Text on orange is Tinta, never white (white is 3.6:1). Orange that is read as text
+uses `text-accent` (orange-electric 900). The roles and their contrast are in the file; to change them, edit
+`foundations/build_product_palette.py` and run it. `npm test` checks that the file is up to date.
+
 ## Tests
 
 ```bash

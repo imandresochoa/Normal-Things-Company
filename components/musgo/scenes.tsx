@@ -235,7 +235,7 @@ function Detail({ id, open }: { id: (typeof TOUR)[number]; open: boolean }) {
 
   return (
     <div className="mg-detail" data-open={open || undefined}>
-      <div className="mg-detail-panel" data-aim="detail" style={{ background: id === "abetos" ? "#1b180f" : "#1a1c23" }}>
+      <div className="mg-detail-panel" data-aim="detail" style={{ background: id === "abetos" ? "#E5E3C4" : "#E6E1D7" }}>
         <div className="mg-detail-media" data-aim="detail-media">
           {id === "abetos" && (
             <>
@@ -349,7 +349,7 @@ function Recipe({ compact, active }: { compact: boolean; active: boolean }) {
           <Grid tiles={LIBRARY} width={compact ? GRID_WIDTH.compact : GRID_WIDTH.desktop} quickNote />
         </Body>
         <div className="mg-detail" data-open>
-          <div className="mg-detail-panel" style={{ background: "#0e0f13" }}>
+          <div className="mg-detail-panel" style={{ background: "#F6F4EE" }}>
             <div className="mg-detail-media mg-recipe-media">
               {done ? (
                 <div className="mg-recipe">
