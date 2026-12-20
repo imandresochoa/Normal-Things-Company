@@ -850,7 +850,7 @@ body {
 .mg-stage {
   --mg-bg: #F6F4EE;
   --mg-surface: #E6E1D7;
-  --mg-raised: #F6F4EE;
+  --mg-raised: rgb(190 184 173 / 0.55);
   --mg-hairline: #BEB8AD;
   --mg-text: #111111;
   --mg-text-2: #333333;
