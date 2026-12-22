@@ -21,6 +21,12 @@ Open [http://127.0.0.1:43123](http://127.0.0.1:43123).
 Desktop: centered letter, 620px text column, 17px type.  
 Mobile: same type and logo, content starts from the top with 16px side padding.
 
+## Home
+
+The home page is a film you move through by scrolling: a static page in `public/pelicula/`, served at `/` by a rewrite in
+`next.config.ts`. It is built in Blender in another repository; do not edit its files by hand. The letter that used to be the home
+page is at `/letter`, linked from `/pelicula/legal.html`.
+
 ## Products
 
 The letter ends with the products the studio is building, read from `lib/products.ts`. A product with a

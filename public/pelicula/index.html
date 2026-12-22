@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<base href="/pelicula/">
+<title>Normal Things Company</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Normal Things Company takes care of the software we use every day, with humility and a deep love for the craft.">
+<link rel="canonical" href="https://www.normalthingscompany.com/">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-icon">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.normalthingscompany.com/">
+<meta property="og:title" content="Normal Things Company">
+<meta property="og:description" content="Normal Things Company takes care of the software we use every day, with humility and a deep love for the craft.">
+<meta property="og:image" content="https://www.normalthingscompany.com/pelicula/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0a09">
+<style>
+:root{color-scheme:dark;--tinta:#0b0a09;--papel:#f6f4ee;--acento:#f7452a}
+*{box-sizing:border-box}
+html{background:var(--tinta)}
+body{margin:0;background:var(--tinta);color:var(--papel);font:400 12px/1.3 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+#largo{height:1000vh;height:1000lvh}
+/* lvh: la barra de Safari entra y sale sin que cambie el encuadre */
+#peli{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;background:var(--tinta)}
+#encima{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;overflow:clip}
+a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.casa{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));width:clamp(116px,10.5vw,158px);pointer-events:auto;color:var(--papel);transition:color .5s}
+.casa svg{display:block;width:100%;overflow:visible}
+.casa path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trazo .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i)*50ms + .3s)}
+@keyframes trazo{to{stroke-dashoffset:0}}
+.bestia{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:28px}
+.bestia.esta{pointer-events:auto;cursor:pointer}
+/* el nombre cuelga de la ventana visible, no del encuadre: la barra de Safari no lo tapa */
+#nombre{position:fixed;left:max(22px,env(safe-area-inset-left));bottom:calc(18px + env(safe-area-inset-bottom));font-size:11px;letter-spacing:.01em;color:var(--papel);opacity:0;transition:opacity .9s,color .5s;pointer-events:none}
+#nombre.esta{opacity:.85}
+/* solo al llegar arriba; con teclado, en cuanto recibe el foco */
+#legal{position:fixed;right:max(22px,env(safe-area-inset-right));bottom:calc(6px + env(safe-area-inset-bottom));padding:12px 0;font-size:11px;letter-spacing:.01em;opacity:0;transition:opacity .9s;pointer-events:none}
+#legal.esta,#legal:focus-visible{opacity:.85;pointer-events:auto}
+.oscuro{color:var(--tinta)!important}
+:focus-visible{outline:1.5px solid var(--acento);outline-offset:4px;border-radius:6px}
+.bestia:focus-visible{outline-offset:-2px;border-radius:28px}
+@media (prefers-reduced-motion:reduce){.casa path{animation:none;stroke-dashoffset:0}.casa,#nombre,#legal{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="peli" aria-hidden="true"></canvas>
+<main id="largo"></main>
+<div id="encima">
+  <a class="casa" href="/" aria-label="Normal Things Company"></a>
+  <a class="bestia" data-b="BISONTE" href="/musgo" aria-label="Musgo"></a>
+  <a class="bestia" data-b="CARNERO" role="link" aria-disabled="true" tabindex="0" aria-label="Mota"></a>
+  <a class="bestia" data-b="CANCERBERO" role="link" aria-disabled="true" tabindex="0" aria-label="Teckel"></a>
+</div>
+<a id="legal" class="oscuro" href="legal.html">Legal</a>
+<span id="nombre" aria-hidden="true"></span>
+<noscript><style>#largo{height:auto}#legal{opacity:.85;pointer-events:auto;color:var(--papel)!important}</style></noscript>
+<script type="module" src="pelicula.js"></script>
+</body>
+</html>
