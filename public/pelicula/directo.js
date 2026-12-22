@@ -162,7 +162,7 @@ function suma(m, b, c, K, o, paso, n, A) {                // media + componentes
   for (let j = 0, q = 0; j < K; j++) { const w = c[j]; for (let i = 0; i < n * 3; i++) s[i] += b[q++] * w; }
   for (let i = 0, d = 0; i < n; i++, d += paso) { const x = s[i], y = s[n + i], z = s[2 * n + i]; o[d] = A[0] * x + A[1] * y + A[2] * z + A[3]; o[d + 1] = A[4] * x + A[5] * y + A[6] * z + A[7]; o[d + 2] = A[8] * x + A[9] * y + A[10] * z + A[11]; }
 }
-const gB = new Float32Array(NG * 4), melena = creaMelena(NG / 9, Q.get('melena') === 'b' ? 'b' : 'a');
+const gB = new Float32Array(NG * 4), melena = creaMelena(NG / 9, Q.get('melena') === 'a' ? 'a' : 'b');
 let feElla = -1, enc_ = null;
 function peina(t, dt, nuevo) { const c = peina.f !== feElla; if (!c && !nuevo && !dt) return; peina.f = feElla; melena.avanza(gB, eV, fig.etipo, t, dt, gV, nuevo, c); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.Q); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, NG / 9, gl.RGBA, gl.FLOAT, gV); }
 function moverElla(f, i, t, pie) {
