@@ -216,7 +216,7 @@ vec3 cu(int g,float x){int i=int(min(floor(x),7.));float f=x-float(i);vec3 a=tex
   return b+.5*f*(c-a+f*(2.*a-5.*b+4.*c-d+f*(3.*(b-c)+d-a)));}
 vec3 hebra(int g,uvec2 j,float x,vec4 z,vec4 y){if(fija<.5){float at=step(1.,texelFetch(Q,ivec2(0,g),0).w);          // en vivo: la hebra no sale de su mechón, y se cierra hacia la punta
     float u=x/8.;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x+(cu(int(j.y),x)-q)*z.y*.6;vec3 e=y.xyz*2.-1.;float r5=pow(z.z,6.);
-    return q+e*(mix(.0065*(1.-.72*u),.0036,at)+mix(.030,.016*(1.-u)*2.,at)*r5*u*u)+vec3(sin(u*7.+z.z*40.),sin(u*8.+y.x*40.+1.),sin(u*6.+y.y*40.+2.))*.0042*u;}
+    return q+e*(mix(.0065*(1.-.72*u),.0036,at)+mix(.030*u*u,0.,at)*r5)+at*(e+vec3(.35,-.2,.15)*(.6+.8*racha(tv-u*.2))+.35*vec3(sin(tv*3.1+z.w*40.+u*5.),0.,sin(tv*4.3+z.z*50.)))*.040*smoothstep(.84,1.,z.z)*smoothstep(.05,.5,u)*(1.-smoothstep(.75,.95,u))+vec3(sin(u*7.+z.z*40.),sin(u*8.+y.x*40.+1.),sin(u*6.+y.y*40.+2.))*.0042*u;}
 float u=x/8.,k=1.-.86*u;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x*k+(cu(int(j.y),x)-q)*z.y*k;
   float r5=pow(z.z,5.);q+=(y.xyz*2.-1.)*.0062*(1.-.55*u);vec3 w=vec3(sin(u*9.+z.z*40.),sin(u*11.+y.x*40.+1.),sin(u*8.+y.y*40.+2.));
   q+=w*.42*(.011+.045*r5)*pow(u,.8);float o=sin(6.283*(u*1.3+y.z)-tv*2.4),o2=sin(6.283*(u*2.4+z.w)-tv*4.6);q+=vec3(y.x-.5,y.y-.5,y.z-.5)*2.*(o*.05*pow(u,1.2)+o2*.02*u*u);
