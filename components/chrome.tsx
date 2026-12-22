@@ -7,7 +7,8 @@ type ProductRef = { slug: string; name: string };
 /** The handwritten wordmark, drawn still and small, as the way home from every inner page. */
 export function LogoHome() {
   return (
-    <Link href="/" className="logo-home" aria-label={STUDIO.name}>
+    // eslint-disable-next-line @next/next/no-html-link-for-pages -- the home page is static, outside the router
+    <a href="/" className="logo-home" aria-label={STUDIO.name}>
       <svg viewBox="0 0 200 95" fill="none" aria-hidden="true">
         {logoStrokes.map((s) => (
           <path
@@ -20,7 +21,7 @@ export function LogoHome() {
           />
         ))}
       </svg>
-    </Link>
+    </a>
   );
 }
 

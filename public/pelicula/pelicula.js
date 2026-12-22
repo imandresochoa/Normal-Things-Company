@@ -228,10 +228,13 @@ async function cambia(c) {
 // ---- el tiempo de la película
 let f = 0, obj = 0, dir = 1, quieto = 0, yAnt = 0, T = 0, ant = 0, sucio = true, nit = 0, ultima = null, entra = 0, caricia = 0, sobre = null, lento = .016, n = 0, poseA = 0, poseB = 0, fundido = 1;
 const maxY = () => document.documentElement.scrollHeight - cv.clientHeight;      // la barra de Safari no mueve la película
-const quiere = () => lim(scrollY / Math.max(1, maxY()), 0, 1) * (ind.n - 1);
+const INI = 24;                       // se empieza aquí: en el 0 una ráfaga la tapa
+const sitio = x => lim((x - INI) / (ind.n - 1 - INI), 0, 1);                     // fotograma -> parte del desplazamiento
+const quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (ind.n - 1 - INI);
+let resto = 0, qAnt = null;           // lo que el paso terminado se adelantó a la rueda: se devuelve poco a poco, nunca hacia atrás
 // al soltar, ella termina el paso: la película sigue hasta el siguiente fotograma con los dos pies en la nieve
 function apoyo(x) {
-  if (x < 2 || x > ind.n - 8) return x; const a = ind.apoyos;
+  if (x < INI + 2 || x > ind.n - 8) return x; const a = ind.apoyos;
   if (dir > 0) { for (const p of a) if (p - 1 >= x) return p - 1; return x } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x;
 }
 function avanza(dt) {
@@ -241,7 +244,11 @@ function avanza(dt) {
     // sin travelling: poses quietas cada dos segundos, con un fundido corto
     const p = Math.round(q / 47.95) * 47.95; if (Math.round(p) !== poseB) { poseA = poseB; poseB = Math.round(p); fundido = 0 } fundido = Math.min(1, fundido + dt / .35); f = poseB; return f !== f0 || fundido < 1;
   }
-  obj = quieto > .14 ? apoyo(q) : q;
+  if (qAnt === null) qAnt = q;
+  const dq = Math.abs(q - qAnt); qAnt = q;
+  if (dq) resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5);
+  else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) resto = p - q }      // si el siguiente apoyo queda lejos, se queda donde está
+  obj = lim(q + resto, INI, ind.n - 1);
   const d = obj - f;
   if (quieto > .14 && Math.abs(d) < 16) f += Math.sign(d) * Math.min(Math.abs(d), dt * 24 * lim(Math.abs(d) / 5, .12, 1));    // termina el paso a su velocidad real
   else f += d * (1 - Math.exp(-dt * 7.5));
@@ -340,7 +347,7 @@ const ve = (y) => scrollTo({ top: y, behavior: calma.matches ? 'auto' : 'smooth'
 let raton = false; addEventListener('pointerdown', () => raton = true, true); addEventListener('keydown', () => raton = false, true);
 if (window.top !== window) for (const e of els) if (e.href) { e.target = '_blank'; e.rel = 'noopener' }          // dentro de un marco, el enlace se abre fuera
 for (const e of els) {
-  e.addEventListener('focus', () => { if (!raton && ind) ve(mejor(e.dataset.b) / (ind.n - 1) * maxY()) });
+  e.addEventListener('focus', () => { if (!raton && ind) ve(sitio(mejor(e.dataset.b)) * maxY()) });
   e.addEventListener('pointerenter', () => sobre = e); e.addEventListener('pointerleave', () => sobre = null);
   // sin página todavía: respira hondo y ya está
   if (!e.href) { const t = ev => { ev.preventDefault(); sobre = e; setTimeout(() => { if (!e.matches(':hover')) sobre = null }, 1400) }; e.addEventListener('click', t); e.addEventListener('keydown', ev => ev.key === 'Enter' && t(ev)) }
@@ -349,15 +356,15 @@ casa.addEventListener('click', ev => { ev.preventDefault(); ve(0) });
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); rollo && (rollo.muerto = true); rollo2 = null; turno++; sube = false });
 cv.addEventListener('webglcontextrestored', () => { prepara(); mini = null; rollo = null; const c = cam; cam = ''; pon(c) });
 // al girar el teléfono cambia la cámara, no el momento
-let largo = 0; const situa = p => { largo = maxY(); scrollTo(0, p * largo); yAnt = scrollY; sucio = true };
-addEventListener('resize', () => { if (!ind) { if (cam) pon(elige()); return } const p = ind ? obj / (ind.n - 1) : 0, c = elige(); if (c !== cam[0]) pon(c).then(() => situa(p)); if (Math.abs(maxY() - largo) > 2) situa(p); sucio = true });
+let largo = 0; const situa = p => { largo = maxY(); scrollTo(0, p * largo); resto = 0; qAnt = quiere(); yAnt = scrollY; sucio = true };
+addEventListener('resize', () => { if (!ind) { if (cam) pon(elige()); return } const p = ind ? sitio(obj) : 0, c = elige(); if (c !== cam[0]) pon(c).then(() => situa(p)); if (Math.abs(maxY() - largo) > 2) situa(p); sucio = true });
 calma.addEventListener('change', () => sucio = true);
 
 // al volver de Legal se sigue donde se estaba
-const nota = () => { try { sessionStorage.peli = ind ? f / (ind.n - 1) : 0 } catch {} }, vuelve = () => { try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()) } catch {} };
+const nota = () => { try { sessionStorage.peli = ind ? sitio(f) : 0 } catch {} }, vuelve = () => { try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()) } catch {} };
 addEventListener('pagehide', nota);
 addEventListener('visibilitychange', () => document.hidden || rollo?.reanima?.());
 if (gl) { prepara(); fetch('datos/hay.json').then(r => r.json()).then(h => { hay = h }, () => {}).then(() => pon(elige())).then(() => { vuelve(); largo = maxY(); f = obj = quiere(); poseA = poseB = Math.round(Math.round(f / 47.95) * 47.95); if (calma.matches) f = poseB; yAnt = scrollY; requestAnimationFrame(cuadro) }) }
 else { cv.outerHTML = `<img id="peli" alt="" src="datos/portada.webp" style="object-fit:cover">`; $('#largo').style.height = 0; legal.classList.add('esta') }
-window.__peli = { get estado() { return { f, obj, nit, muestra, cam, W, H, msF: rollo?.msF, solo: rollo?.solo, lento, stat: rollo?.stat, tramos: rollo?.tramos?.filter(x => x?.byteLength).length, nomAct } }, para(x) { scrollTo(0, x / (ind.n - 1) * maxY()); f = obj = x; quieto = 0; sucio = true }, tiempo(x) { T = x } };
+window.__peli = { get estado() { return { f, obj, nit, muestra, cam, W, H, msF: rollo?.msF, solo: rollo?.solo, lento, stat: rollo?.stat, tramos: rollo?.tramos?.filter(x => x?.byteLength).length, nomAct } }, para(x) { resto = 0; scrollTo(0, sitio(x) * maxY()); qAnt = quiere(); f = obj = x; quieto = 0; sucio = true }, tiempo(x) { T = x } };
 
