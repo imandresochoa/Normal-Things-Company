@@ -201,7 +201,9 @@ function sombras(f, i, t, cam, Ls, pie, tam, C) {        // las siluetas que tap
 const NC = gui.m.claves.length, IX = Object.fromEntries(gui.m.claves.map((k, i) => [k, i])), F0 = gui.m.f0, F1 = gui.m.f1, FN = F1 - F0;
 const lee = (a, K, i, t, o = 0) => mez(a[i * K + o], a[Math.min(i + 1, FN) * K + o], t);
 const TX = { H: 16 / 9, V: 9 / 19.5 }, norma = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, pto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+const COPOS = Q.has('copos');                            // la nieve suelta por delante, solo si se pide
 let paso = 0; const ARRANQUE = +(Q.get('arranque') || (Q.has('f') ? 16 : 4)), halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = i / b | 0; } return r; };
+let aire = null;                                         // en la página el aire lleva su propio reloj: ni corre con el scroll ni vuelve atrás
 function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de la película; vivo: segundos de más que lleva corriendo el aire
   cam ||= W / H < .8 ? 'V' : 'H'; const C = NIVELES[nivel], CL = CLS[cam]; f = lim(f, F0, F1);
   let ia = 0; while (ia < CL.length - 2 && CL[ia + 1] <= f) ia++; const luzde = k => trozos[nomNieve(cam, CL[k])]?.o, cual = (k, d) => { for (let e = 0; e < CL.length; e++) { const o = luzde(k + d * e) || luzde(k - d * e); if (o) return o; } }, Na = cual(ia, -1), Nb = cual(ia + 1, 1); if (!Na || !Nb) return false; const mw = Na === Nb ? 0 : lim((f - Na.m.f) / (Nb.m.f - Na.m.f), 0, 1);
@@ -212,7 +214,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   if (enc_) { const r = enc_(f, cam, as); if (r) { const w = norma([0, 1, 2].map(k => fw[k] + rt[k] * r[0] * 24 / q[12] * TX[cam] - up[k] * r[1] * 24 / q[12])), h = norma(rt.map((x, k) => x - w[k] * pto(rt, w))); fw = w; rt = h; up = [h[1] * w[2] - h[2] * w[1], h[2] * w[0] - h[0] * w[2], h[0] * w[1] - h[1] * w[0]]; } }
   const n = .5, F = 6000, a = -(F + n) / (F - n), b = -2 * F * n / (F - n), fila = [rt.map(x => x / tx), up.map(x => x / ty), fw.map(x => x * -a), fw], d = [-pto(fila[0], c), -pto(fila[1], c), -pto(fila[2], c) + b, -pto(fw, c)], VP = new Float32Array(16); for (let r = 0; r < 4; r++) { for (let k = 0; k < 3; k++) VP[k * 4 + r] = fila[r][k]; VP[12 + r] = d[r]; }
   // luz y aire
-  const az = l('az') * Math.PI / 180, el = l('el') * Math.PI / 180, Ls = [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)], hor = l('hor'), cen = l('cen'), aura = l('aura'), pie = [0, 1, 2].map(k => lee(gui.pie, 3, i, t, k)), ra = lee(gui.aire, 2, i, t, 1), rec = lee(gui.aire, 2, i, t, 0), av = rec + 6.5 * ra * vivo, fA = f + vivo * 24, tA = fA / 24;
+  const az = l('az') * Math.PI / 180, el = l('el') * Math.PI / 180, Ls = [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)], hor = l('hor'), cen = l('cen'), aura = l('aura'), pie = [0, 1, 2].map(k => lee(gui.pie, 3, i, t, k)), ra = lee(gui.aire, 2, i, t, 1), rec = lee(gui.aire, 2, i, t, 0), av = aire ? (aire.av ??= rec, aire.av += 6.5 * ra * aire.dt) : rec + 6.5 * ra * vivo, fA = aire ? aire.f : f + vivo * 24, tA = fA / 24;
   const fijas = gui.m['cor_' + cam], nc = fijas.length + 1, cr = []; for (let k = 0; k < nc; k++) { const d = lee(gui['cor_' + cam], nc, i, t, k); if (d > 1e-5) cr.push([...(fijas[k] || [pie[0] + .6, pie[1] + 4.6, pie[2] + 2, 5.5, 2, 2.4]), d]); } cr.sort((a, b) => b[6] - a[6]).splice(4); const nC = cr.length; while (cr.length < 4) cr.push([0, 0, 0, 1, 1, 1, 0]);
   const pr = p => { const e = p.map((x, k) => x - c[k]), z = pto(e, fw); return [.5 + pto(e, rt) / z / tx / 2, .5 + pto(e, up) / z / ty / 2, z]; }, p0 = pr([pie[0], pie[1], pie[2] + .05]), p1 = pr([pie[0], pie[1], pie[2] + 1.62]);
   Object.assign(U, T, { VP, cC: c, cF: fw, cR: rt, cU: up, cT: [tx, ty], L: Ls, sol: l('sol'), amb: .55 * hor + .45 * cen + .05 * aura, G0_: [l('niebla'), l('mar'), pie[2] + l('nivel'), l('bancos')], G1_: [l('ventisca'), av, tA, ra], zPie: pie[2], corC: cr.flatMap(x => x.slice(0, 3)), corR: cr.flatMap(x => x.slice(3, 6)), corD: cr.map(x => x[6]), nC,
@@ -245,7 +247,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
     if (o.motas) { usa(P.motas, { ...com, lo: o.m.motas[0], hi: o.m.motas[1], fm: fA, cobre: Math.sqrt(60000 / C.motas) }); repite(o.motas, gl.POINTS, 3, C.motas); } }
   usa(P.melena, { grueso: .0005 * Math.sqrt(9 / C.heb), porGuia: C.heb }); repite(null, gl.TRIANGLE_STRIP, 28, NG / 9 * C.heb);
   usa(P.pielCuello, { lo: fig.m.pielab[0], hi: fig.m.pielab[1] }); repite(M.cuello, gl.TRIANGLE_STRIP, 6, fig.pi.length);
-  gl.blendFunc(gl.ONE, gl.ONE); usa(P.copos, { av3: [av, av - .4 / 24 * 6.5 * ra, av + .4 / 24 * 6.5 * ra], t3: [tA, tA - .4 / 24, tA + .4 / 24], cop: l('copos') * (Q.has('sincopos') ? 0 : 1) }); repite(M.copos, gl.TRIANGLE_STRIP, 4, 7500);
+  gl.blendFunc(gl.ONE, gl.ONE); if (COPOS) { usa(P.copos, { av3: [av, av - .4 / 24 * 6.5 * ra, av + .4 / 24 * 6.5 * ra], t3: [tA, tA - .4 / 24, tA + .4 / 24], cop: l('copos') }); repite(M.copos, gl.TRIANGLE_STRIP, 4, 7500); }
   // el ojo asoma entre dos rachas
   let foco = null; const oz = [], dz = [];
   for (const { n, o } of van) { const d = o.d, K = o.m.ojos, [a, b] = o.m.tramo, r = lim(f - a, 0, b - a - .001), j = Math.floor(r), u = r - j; if (!K) continue;
@@ -272,14 +274,16 @@ if (Q.has('f')) {                                        // un fotograma exacto,
 } else {
   // el tiempo de la película, como en pelicula.js: la rueda nunca la devuelve y, al soltar, ella termina el paso
   const calma = matchMedia('(prefers-reduced-motion: reduce)'), PG = gui.m.pagina, N = 960, INI = 24, ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
-  let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
+  let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vel = 0, meta = 0, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
   const maxY = () => document.documentElement.scrollHeight - cv.clientHeight, sitio = x => lim((x - INI) / (N - 1 - INI), 0, 1), quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (N - 1 - INI), elige = () => innerWidth / cv.clientHeight < .82 ? 'V' : 'H', MAXR = Math.min(devicePixelRatio || 1, 3);
   function apoyo(x) { if (x < INI + 2 || x > N - 8) return x; const a = PG.apoyos; if (dir > 0) { for (const p of a) if (p - 1 >= x) return p - 1; return x; } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x; }
   function avanza(dt) {
     const y = scrollY; if (Math.abs(y - yAnt) > .5) { dir = Math.sign(y - yAnt); yAnt = y; quieto = 0; } else quieto += dt; const q = quiere();
     if (calma.matches) { f = lim(Math.round(Math.round(q / 47.95) * 47.95), INI, N - 1); return; }          // sin travelling: poses quietas cada dos segundos
-    if (qAnt === null) qAnt = q; const dq = Math.abs(q - qAnt); qAnt = q; if (dq) resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5); else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) resto = p - q; }
-    obj = lim(q + resto, INI, N - 1); const d = obj - f; if (quieto > .14 && Math.abs(d) < 16) f += Math.sign(d) * Math.min(Math.abs(d), dt * 24 * lim(Math.abs(d) / 5, .12, 1)); else f += d * (1 - Math.exp(-dt * 7.5)); if (Math.abs(obj - f) < .01) f = obj;
+    if (qAnt === null) qAnt = q; const dq = Math.abs(q - qAnt); qAnt = q; if (dq) meta = resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5); else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) meta = p - q; }
+    resto += lim(meta - resto, -dt * 20, dt * 20); obj = lim(q + resto, INI, N - 1);          // el paso se termina andando, no de golpe
+    // inercia: un muelle con amortiguación crítica, que guarda la velocidad; arranca y frena suave, y nunca se pasa ni rebota
+    const w = 7, x = f - obj, k = (vel + w * x) * dt, e = Math.exp(-w * dt); f = lim(obj + (x + k) * e, INI, N - 1); vel = (vel - w * k) * e; if (Math.abs(obj - f) < .01 && Math.abs(vel) < .2) { f = obj; vel = 0; }
   }
   const caja = (c, n, f) => { const a = PG[c].sitio[n], k = f / PG.paso, i = lim(Math.floor(k), 0, a.length - 2), x = a[i], z = a[i + 1]; if (!x && !z) return null; if (!x || !z) return (x || z).slice(0, 4).concat(0); return x.map((v, j) => v + (z[j] - v) * lim(k - i, 0, 1)); };
   // si hay que recortar, se sigue a ella y a la bestia. Se calcula entero y se suaviza una vez
@@ -307,7 +311,7 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   }
   if (scrollY > innerHeight * .2) document.body.classList.add('lejos'); let primero = null;
   const cuadro = ah => {
-    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
+    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; (aire ||= { f }).dt = calma.matches ? 0 : dt; aire.f += aire.dt * 24; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
     const cw = cv.clientWidth, ch = cv.clientHeight, C = NIVELES[nivel], e = Math.min(MAXR, C.alto / ch * (cw < ch ? 1.35 : 1)) * escala, W = Math.max(2, Math.round(cw * e / 8) * 8), H = Math.max(2, Math.round(ch * e / 8) * 8); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     cam = elige(); const pide = tramo(f, cam); if (!cuadro.ya) { if (!primero) { primero = 1; Promise.all(pide).then(() => primero = 2); } if (primero < 2) return; } else adelanta(f, cam);
     if (!dibuja(f, vivo, W, H, calma.matches ? 0 : 1, cam)) return; if (!cuadro.ya) { cuadro.ya = 1; document.body.classList.add('lista'); desde = ah; setTimeout(() => $('#portada')?.remove(), 1300); } rotula(f);
