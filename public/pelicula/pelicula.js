@@ -229,9 +229,9 @@ async function cambia(c) {
 let f = 0, obj = 0, dir = 1, quieto = 0, yAnt = 0, T = 0, ant = 0, sucio = true, nit = 0, ultima = null, entra = 0, caricia = 0, sobre = null, lento = .016, n = 0, poseA = 0, poseB = 0, fundido = 1;
 const maxY = () => document.documentElement.scrollHeight - cv.clientHeight;      // la barra de Safari no mueve la película
 const INI = 24;                       // se empieza aquí: en el 0 una ráfaga la tapa
-const sitio = x => lim((x - INI) / (ind.n - 1 - INI), 0, 1);                     // fotograma -> parte del desplazamiento
+const sitio = x => lim((x - INI) / (ind.n - 1 - INI), 0, 1);
 const quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (ind.n - 1 - INI);
-let resto = 0, qAnt = null;           // lo que el paso terminado se adelantó a la rueda: se devuelve poco a poco, nunca hacia atrás
+let resto = 0, qAnt = null;           // lo que ella adelanta al terminar el paso: se gasta con la rueda, así que nunca vuelve atrás
 // al soltar, ella termina el paso: la película sigue hasta el siguiente fotograma con los dos pies en la nieve
 function apoyo(x) {
   if (x < INI + 2 || x > ind.n - 8) return x; const a = ind.apoyos;
@@ -247,7 +247,7 @@ function avanza(dt) {
   if (qAnt === null) qAnt = q;
   const dq = Math.abs(q - qAnt); qAnt = q;
   if (dq) resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5);
-  else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) resto = p - q }      // si el siguiente apoyo queda lejos, se queda donde está
+  else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) resto = p - q }
   obj = lim(q + resto, INI, ind.n - 1);
   const d = obj - f;
   if (quieto > .14 && Math.abs(d) < 16) f += Math.sign(d) * Math.min(Math.abs(d), dt * 24 * lim(Math.abs(d) / 5, .12, 1));    // termina el paso a su velocidad real

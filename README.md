@@ -26,6 +26,8 @@ Mobile: same type and logo, content starts from the top with 16px side padding.
 The home page is a film you move through by scrolling: a static page in `public/pelicula/`, served at `/` by a rewrite in
 `next.config.ts`. It is built in Blender in another repository; do not edit its files by hand. The letter that used to be the home
 page is at `/letter`, linked from `/pelicula/legal.html`.
+The film is drawn live with WebGL2 (`directo.js`, data in `escena/`). When a device is too slow or has no WebGL2, `entrada.js`
+switches to the video version (`pelicula.js`, data in `datos/`). `?medir` shows frames per second, `?video` forces the video.
 
 ## Products
 

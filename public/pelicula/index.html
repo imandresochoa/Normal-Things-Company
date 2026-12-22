@@ -18,19 +18,30 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0a09">
+<link rel="preload" as="image" href="escena/entrada_H.webp" media="(min-aspect-ratio:82/100)">
+<link rel="preload" as="image" href="escena/entrada_V.webp" media="(max-aspect-ratio:82/100)">
+<link rel="modulepreload" href="directo.js">
+<link rel="modulepreload" href="sombras.js">
 <style>
 :root{color-scheme:dark;--tinta:#0b0a09;--papel:#f6f4ee;--acento:#f7452a}
 *{box-sizing:border-box}
 html{background:var(--tinta)}
 body{margin:0;background:var(--tinta);color:var(--papel);font:400 12px/1.3 Inter,ui-sans-serif,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 #largo{height:1000vh;height:1000lvh}
+/* lo primero que se ve: el fotograma de salida, hasta que la escena está lista */
+#portada{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;background:var(--tinta) url(escena/entrada_H.webp) center/cover no-repeat;transition:opacity 1.1s}
+@media (max-aspect-ratio:82/100){#portada{background-image:url(escena/entrada_V.webp)}}
 /* lvh: la barra de Safari entra y sale sin que cambie el encuadre */
-#peli{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;background:var(--tinta)}
+#peli{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;display:block;opacity:0;transition:opacity 1.1s}
+.lista #peli,.prueba #peli,#peli.dentro{opacity:1}.prueba #peli{transition:none}.prueba #largo,.prueba #encima,.prueba #nombre,.prueba #legal,.prueba #portada,.lejos #portada{display:none}
+.video #peli{opacity:0}.video #peli.dentro{opacity:1}.vieja{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;opacity:0}.lista .vieja{opacity:1}
 #encima{position:fixed;left:0;top:0;width:100%;height:100vh;height:100lvh;pointer-events:none;overflow:clip}
 a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 .casa{position:absolute;left:max(20px,env(safe-area-inset-left));top:calc(16px + env(safe-area-inset-top));width:clamp(116px,10.5vw,158px);pointer-events:auto;color:var(--papel);transition:color .5s}
 .casa svg{display:block;width:100%;overflow:visible}
 .casa path{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;stroke-dashoffset:1;animation:trazo .9s cubic-bezier(.23,1,.32,1) forwards;animation-delay:calc(var(--i)*50ms + .3s)}
+#medir{position:fixed;right:12px;top:calc(12px + env(safe-area-inset-top));margin:0;padding:10px 12px;background:rgba(11,10,9,.72);font:11px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;max-width:min(430px,calc(100vw - 24px));pointer-events:none}
+.quieta path{animation:none;stroke-dashoffset:0}
 @keyframes trazo{to{stroke-dashoffset:0}}
 .bestia{position:absolute;left:0;top:0;width:44px;height:44px;border-radius:28px}
 .bestia.esta{pointer-events:auto;cursor:pointer}
@@ -47,6 +58,7 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 </style>
 </head>
 <body>
+<div id="portada"></div>
 <canvas id="peli" aria-hidden="true"></canvas>
 <main id="largo"></main>
 <div id="encima">
@@ -57,7 +69,8 @@ a{color:inherit;text-decoration:none;-webkit-tap-highlight-color:transparent}
 </div>
 <a id="legal" class="oscuro" href="legal.html">Legal</a>
 <span id="nombre" aria-hidden="true"></span>
+<pre id="medir" hidden></pre>
 <noscript><style>#largo{height:auto}#legal{opacity:.85;pointer-events:auto;color:var(--papel)!important}</style></noscript>
-<script type="module" src="pelicula.js"></script>
+<script type="module" src="entrada.js"></script>
 </body>
 </html>
