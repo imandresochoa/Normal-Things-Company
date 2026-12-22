@@ -195,13 +195,18 @@ export const ojo = [`${CAB}uniform vec4 s;uniform vec2 pant;out vec2 q;void main
   `${CAB}in vec2 q;uniform vec2 f;out vec4 o;void main(){float d=dot(q,q)*169.;float m=1.445*exp(-d*.5)+.066*exp(-d/23.12);o=vec4(m*.407*f.x*f.y,m*.63*f.x*sqrt(f.y),0.,0.);}`];
 
 // ------------------------------------------------------------------ ella
-const ELLA = `uniform vec3 pie;uniform float tv,viva;
+// el viento en vivo corre con el reloj de verdad (vt), no con la película: con el scroll parado crece (vq) y al retomarlo se recoge sin saltos
+const ELLA = `uniform vec3 pie;uniform float tv,viva,vt,vq;
+float racha(float t){float a=.5+.5*sin(t*1.25+1.7*sin(t*.47)),b=.5+.5*sin(t*.61+2.+sin(t*.29));return a*a*(.45+.55*b)+.25*b;}
+vec3 ondea(vec3 p){float s=dot(p.xy,vec2(.866,-.5)),h=smoothstep(1.15,.2,p.z),g=racha(vt-s*.35),e=(.12+1.9*clamp(s+.02,0.,.55))*h*viva*(.25+.75*vq),o=sin(s*8.5-vt*7.4+p.z*3.)*.6+sin(s*15.-vt*11.7-p.z*5.+1.)*.25;
+  return p+vec3(.866,-.5,0.)*e*(g-.45)*.13+vec3(.5,.866,0.)*e*o*(.03+.07*g)+vec3(0.,0.,1.)*e*(g*.10+o*.025-.035);}
+vec3 gira(vec3 d,float a,float b){float c=cos(a),s=sin(a),w=dot(d.xy,vec2(.866,-.5)),l=dot(d.xy,vec2(.5,.866));vec2 q=vec2(w*c-d.z*s,w*s+d.z*c);w=q.x;c=cos(b);s=sin(b);vec2 r=vec2(w*c-l*s,w*s+l*c);return vec3(vec2(.866,-.5)*r.x+vec2(.5,.866)*r.y,q.y);}
 vec3 mece(vec3 p,float k){float o=sin(tv*2.6-p.x*3.-p.z*2.2)+.45*sin(tv*5.3-p.x*7.+p.z*5.+1.);return p+vec3(.866,-.5,.10)*(o+.35)*viva*k;}`;
 const FELLA = AIRE + ALT + POLVO + LUZ + TAPA + `
 vec2 tapa(vec2 u,vec3 p,float lum){vec3 e=p-cC;float d=length(e);e/=d;float s=0.,t=1.,v=luzEn(u,d),J=sol*v*(fase(dot(e,L))+.035)+amb*(.72+.28*v);
   for(int i=0;i<6;i++){float a=.05*(exp2(float(i)*.8)-1.),h=.05*(exp2(float(i+1)*.8)-1.)-a,x=d-a-h*.5,o=exp(-polvo(cC+e*x,x)*h);s=s*o+(1.-o)*J;t*=o;}
   vec2 f=aire(u,d);return vec2((lum*t+s)*f.g+f.r,1.);}`;
-export const cuerpo = [COM + VER + ELLA + `layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in float t;out vec3 p,m;out float he;void main(){he=t<254.5?exp(-t*.5/254./.055):0.;float k=t<254.5?smoothstep(1.05,.15,a.z)*.028:0.;p=pie+mece(a,k);m=n;gl_Position=VP*vec4(p,1.);}`,
+export const cuerpo = [COM + VER + ELLA + `layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in float t;out vec3 p,m;out float he;void main(){he=t<254.5?exp(-t*.5/254./.055):0.;float k=t<254.5?smoothstep(1.05,.15,a.z)*.028:0.;p=pie+(t<254.5?ondea(mece(a,k)):a);m=n;gl_Position=VP*vec4(p,1.);}`,
   COM + FELLA + `in vec3 p,m;in float he;uniform vec2 px;uniform float ni;out vec4 o;void main(){vec3 n=normalize(m),v=normalize(cC-p);if(dot(n,v)<0.)n=-n;float ca=pow(1.-max(dot(n,v),0.),4.),co=max(dot(n,L)+.25,0.),so_=sol*(1.-tapaC(p));
   float r=(.0030+.012*amb*(.5+.5*n.z)+so_*.012*co*co+so_*.004*ca*max(dot(-v,L),0.))*ni+.0035+.034*he;o=vec4(tapa(gl_FragCoord.xy*px,p,r).x,-1.,0.,1.);}`];
 export const melena = [COM + VER + ELLA + `uniform sampler2D Q;uniform vec2 pant;uniform float grueso;uniform int porGuia;uniform highp usampler2D J;out vec3 p;out float la;out float s_;
@@ -211,7 +216,10 @@ vec3 cu(int g,float x){int i=int(min(floor(x),7.));float f=x-float(i);vec3 a=tex
   return b+.5*f*(c-a+f*(2.*a-5.*b+4.*c-d+f*(3.*(b-c)+d-a)));}
 vec3 hebra(int g,uvec2 j,float x,vec4 z,vec4 y){float u=x/8.,k=1.-.86*u;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x*k+(cu(int(j.y),x)-q)*z.y*k;
   float r5=pow(z.z,5.);q+=(y.xyz*2.-1.)*.0062*(1.-.55*u);vec3 w=vec3(sin(u*9.+z.z*40.),sin(u*11.+y.x*40.+1.),sin(u*8.+y.y*40.+2.));
-  q+=w*.42*(.011+.045*r5)*pow(u,.8);float o=sin(6.283*(u*1.3+y.z)-tv*2.4),o2=sin(6.283*(u*2.4+z.w)-tv*4.6);q+=vec3(y.x-.5,y.y-.5,y.z-.5)*2.*(o*.05*pow(u,1.2)+o2*.02*u*u);return mece(q,.05*u*u);}
+  q+=w*.42*(.011+.045*r5)*pow(u,.8);float o=sin(6.283*(u*1.3+y.z)-tv*2.4),o2=sin(6.283*(u*2.4+z.w)-tv*4.6);q+=vec3(y.x-.5,y.y-.5,y.z-.5)*2.*(o*.05*pow(u,1.2)+o2*.02*u*u);q=mece(q,.05*u*u);
+  // la melena entera sube y cae con cada racha, y la onda viaja de la raíz a la punta; se gira en torno a la raíz para no estirarla
+  vec3 ra=texelFetch(Q,ivec2(0,g),0).xyz;float me=dot(ra,vec3(23.,17.,31.))+z.w*.8,tt=vt-.42*u-.05*sin(me),gg=racha(tt),k_=viva*(.25+.75*vq)*pow(u,.55);
+  float a_=(gg-.33)*.62+.13*sin(tt*4.3+me*.35)+.07*sin(tt*9.1+me)*u,b_=.13*sin(tt*2.1+me*.2)+.10*sin(tt*6.3+me*.7)*u;return ra+gira(q-ra,a_*k_,b_*k_);}
 void main(){int g=gl_InstanceID/porGuia;uvec2 j=texelFetch(J,ivec2(0,g),0).xy;uint s=uint(gl_InstanceID)*2654435761u+5u;vec4 z=vec4(rz(s)*.62,rz(s)*.55,rz(s),rz(s)),y=vec4(rz(s),rz(s),rz(s),rz(s));
   int k=gl_VertexID>>1;float lado=float(gl_VertexID&1)*2.-1.,x=float(k)/13.*8.*(.28+.72*y.w*sqrt(y.w));p=pie+hebra(g,j,x,z,y);vec3 p2=pie+hebra(g,j,min(x+.15,8.),z,y);
   vec4 A=VP*vec4(p,1.),T=VP*vec4(p2,1.);vec2 d=(T.xy/T.w-A.xy/A.w)*pant;d=length(d)>1e-6?normalize(d):vec2(1.,0.);float u=x/8.;
@@ -246,13 +254,13 @@ void main(){vec3 ce=cC+cF*11.,p=en(av3.x,t3.x),v=en(av3.z,t3.z)-en(av3.y,t3.y);p
 // ------------------------------------------------------------------ revelado
 export const baja = [TRI, `${CAB}in vec2 u;uniform sampler2D X;uniform float niv,ex;out vec4 o;void main(){vec2 c=textureLod(X,u,niv).rg;c.r=min(c.r*ex,6.);o=vec4(c.r,max(c.g,0.),max(c.r-1.1,0.),max(-c.g,0.));}`];
 export const difumina = [TRI, `${CAB}in vec2 u;uniform sampler2D X;uniform vec2 d;uniform float sg;out vec4 o;void main(){vec4 s=vec4(0.);float n=0.;int R=int(ceil(sg*2.6));for(int i=-R;i<=R;i++){float w=exp(-.5*float(i*i)/(sg*sg));s+=texture(X,u+d*float(i))*w;n+=w;}o=s/n;}`];
-export const revela = [TRI, COM + AIRE + SALE + `in vec2 u;uniform vec4 oz[6];uniform float dz[6];uniform int nO;uniform sampler2D X,b1,b2,b3,b4;uniform float ex,gr,fg;uniform vec2 pant;out vec4 o;
+export const revela = [TRI, COM + AIRE + SALE + `in vec2 u;uniform vec4 oz[6];uniform float dz[6];uniform int nO;uniform sampler2D X,b1,b2,b3,b4;uniform float ex,gr,fg,suave;uniform vec2 pant;out vec4 o;
 float curva(float x){x=max(x,0.)*1.25;x*=pow(x/(x+.035),.55);return pow(clamp(x*(2.51*x+.03)/(x*(2.43*x+.59)+.14),0.,1.),1./2.2);}
 vec3 rampa(float v){const float p[8]=float[8](0.,.06,.22,.47,.735,.885,.96,1.);const vec3 c[8]=vec3[8](vec3(7,6,5),vec3(11,10,9),vec3(51),vec3(119),vec3(190,184,173),vec3(230,225,215),vec3(246,244,238),vec3(252,250,244));
   for(int i=0;i<7;i++)if(v<=p[i+1])return mix(c[i],c[i+1],(v-p[i])/(p[i+1]-p[i]))/255.;return c[7]/255.;}
 float hh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}
 void main(){vec2 x=texture(X,u).rg;float ma=smoothstep(.01,.25,texture(b1,u).a);
-  if(ma>0.){float s=0.,n=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float w=exp(-float(i*i+j*j)/3.);s+=textureLod(X,u+vec2(i,j)*(.8*pant.y/720.)/pant,0.).r*w;n+=w;}x.r=mix(x.r,s/n,ma);}
+  if(ma>0.){float s=0.,n=0.;for(int i=-2;i<=2;i++)for(int j=-2;j<=2;j++){float w=exp(-float(i*i+j*j)/3.);s+=textureLod(X,u+vec2(i,j)*(suave*pant.y/720.)/pant,0.).r*w;n+=w;}x.r=mix(x.r,s/n,ma);}
   vec3 a=texture(b1,u).rgb,b=texture(b2,u).rgb,c=texture(b3,u).rgb,d=texture(b4,u).rgb;
   float az=0.,al=0.;for(int i=0;i<nO;i++){vec2 q=gl_FragCoord.xy-oz[i].xy;float D2=dot(q,q),s1=oz[i].z*oz[i].z,s2=s1*11.56,e=pant.y/720.;if(D2>s2*30.+2000.*e*e)continue;vec2 c=oz[i].xy/pant;float Tt=aire(c,dz[i]).g*ventisca(c,dz[i]).g;
     #define ga(b) (.85*s1/(s1+b)*exp(-D2*.5/(s1+b))+.11*s2/(s2+b)*exp(-D2*.5/(s2+b)))

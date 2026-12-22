@@ -73,9 +73,10 @@ const pinta = v => { gl.bindVertexArray(v); gl.drawElements(gl.TRIANGLES, v.n, v
 const repite = (v, modo, n, m) => { gl.bindVertexArray(v || vacio); gl.drawArraysInstanced(modo, 0, n, m); dibujos++; triang += modo === gl.TRIANGLE_STRIP ? (n - 2) * m : 0; };
 
 // ------------------------------------------------------------------ calidad
-// se adapta sola: primero la resolución, luego la bruma y el pelo. ?calidad=0..3 la fija
-const NIVELES = [{ alto: 540, ms: 0, lat: [96, 54], pasos: 48, pelo: .5, hijos: 2, motas: 24000, heb: 4 }, { alto: 720, ms: 2, lat: [128, 72], pasos: 56, pelo: .6, hijos: 2, motas: 36000, heb: 5 },
-  { alto: 900, ms: 4, lat: [240, 135], pasos: 88, pelo: 1, hijos: 3, motas: 60000, heb: 10 }, { alto: 1440, ms: 4, lat: [320, 180], pasos: 88, pelo: 1, hijos: 4, motas: 60000, heb: 14 }];
+// se adapta sola: primero la resolución, luego la bruma y el pelo. ?calidad=0..4 la fija
+const NIVELES = [{ alto: 540, ms: 0, lat: [96, 54], pasos: 48, pelo: .5, hijos: 2, motas: 24000, heb: 4, suave: .8 }, { alto: 720, ms: 2, lat: [128, 72], pasos: 56, pelo: .6, hijos: 2, motas: 36000, heb: 5, suave: .7 },
+  { alto: 900, ms: 4, lat: [240, 135], pasos: 88, pelo: 1, hijos: 3, motas: 60000, heb: 12, suave: .4 }, { alto: 1440, ms: 4, lat: [320, 180], pasos: 88, pelo: 1, hijos: 4, motas: 60000, heb: 16, suave: .3 },
+  { alto: 2160, ms: 2, lat: [384, 216], pasos: 88, pelo: 1, hijos: 5, motas: 60000, heb: 22, suave: .22 }];          // solo en ordenador: la densidad real de la pantalla
 let nivel = +(Q.get('calidad') ?? (MOVIL ? 1 : 2)); const FIJA = Q.has('calidad') || Q.has('f');
 
 // ------------------------------------------------------------------ montaje
@@ -215,7 +216,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   const fijas = gui.m['cor_' + cam], nc = fijas.length + 1, cr = []; for (let k = 0; k < nc; k++) { const d = lee(gui['cor_' + cam], nc, i, t, k); if (d > 1e-5) cr.push([...(fijas[k] || [pie[0] + .6, pie[1] + 4.6, pie[2] + 2, 5.5, 2, 2.4]), d]); } cr.sort((a, b) => b[6] - a[6]).splice(4); const nC = cr.length; while (cr.length < 4) cr.push([0, 0, 0, 1, 1, 1, 0]);
   const pr = p => { const e = p.map((x, k) => x - c[k]), z = pto(e, fw); return [.5 + pto(e, rt) / z / tx / 2, .5 + pto(e, up) / z / ty / 2, z]; }, p0 = pr([pie[0], pie[1], pie[2] + .05]), p1 = pr([pie[0], pie[1], pie[2] + 1.62]);
   Object.assign(U, T, { VP, cC: c, cF: fw, cR: rt, cU: up, cT: [tx, ty], L: Ls, sol: l('sol'), amb: .55 * hor + .45 * cen + .05 * aura, G0_: [l('niebla'), l('mar'), pie[2] + l('nivel'), l('bancos')], G1_: [l('ventisca'), av, tA, ra], zPie: pie[2], corC: cr.flatMap(x => x.slice(0, 3)), corR: cr.flatMap(x => x.slice(3, 6)), corD: cr.map(x => x[6]), nC,
-    V: R.V, B: R.B, D: R.D, dT: [1 / R.D.w, 1 / R.D.h], px: [1 / W, 1 / H], pant: [W, H], hor, cen, aura, disco: l('disco'), nub: l('nubes'), pie, tv: tA + vivo * 0, viva, fA, res: l('resplandor'), ella: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[1] - p0[1], W / H], sil: l('silueta'), ni: l('nieve') });
+    V: R.V, B: R.B, D: R.D, dT: [1 / R.D.w, 1 / R.D.h], px: [1 / W, 1 / H], pant: [W, H], hor, cen, aura, disco: l('disco'), nub: l('nubes'), pie, tv: tA, vt: vivo, viva, fA, res: l('resplandor'), ella: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[1] - p0[1], W / H], sil: l('silueta'), ni: l('nieve') });
   moverElla(f, i, t, pie); sombras(f, i, t, cam, Ls, pie, l('tam'), C);
   // bestias de este tramo: huesos y sitio
   const van = []; for (const n in BES) { const o = trozos[n]?.o; if (!o || f < BES[n][0] || f > BES[n][1]) continue; const d = o.d, { tramo: [a, b], paso: ps } = o.m, r = lim(f - a, 0, b - a) / ps, j = Math.floor(r), u = r - j, h = o.nh * 12, hb = new Float32Array(h), Ab = new Float32Array(16); Ab[15] = 1; for (let k = 0; k < h; k++) hb[k] = mez(o.bL[j * h + k], o.bL[Math.min((j + 1) * h, o.bL.length - h) + k], u);
@@ -257,7 +258,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   // revelado
   const ex = l('exp'), des = (o, d, sg) => { const u = 1 / R[d].w, v = 1 / R[d].h; todo(P.difumina, R['f' + d + 't'], { X: R[o], d: [u, 0], sg }); todo(P.difumina, R['f' + d], { X: R[d + 't'], d: [0, v], sg }); };
   todo(P.baja, R.fb1t, { X: R.X, niv: Math.log2(H / 180), ex }); { const v = [1 / R.b1.w, 1 / R.b1.h]; todo(P.difumina, R.fb1, { X: R.b1t, d: [v[0], 0], sg: .8 }); todo(P.difumina, R.fb1t, { X: R.b1, d: [0, v[1]], sg: .8 }); } des('b1t', 'b2', 1.7); des('b2', 'b3', 1.8); des('b2', 'b4', 3.4);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); usa(P.revela, { X: R.X, b1: R.b1t, b2: R.b2, b3: R.b3, b4: R.b4, ex, oz, dz, nO, gr: Q.has('f') ? 0 : .016, fg: Q.has('f') ? 0 : (fA * 1 | 0) % 97 }); gl.bindVertexArray(vacio); gl.drawArrays(gl.TRIANGLES, 0, 3); dibujos++;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); usa(P.revela, { X: R.X, b1: R.b1t, b2: R.b2, b3: R.b3, b4: R.b4, ex, oz, dz, nO, suave: C.suave, gr: Q.has('f') ? 0 : .016, fg: Q.has('f') ? 0 : (fA * 1 | 0) % 97 }); gl.bindVertexArray(vacio); gl.drawArrays(gl.TRIANGLES, 0, 3); dibujos++;
   U.foco = foco; return true;
 }
 
@@ -267,11 +268,11 @@ const memoria = () => Object.values(MEM).reduce((a, b) => a + b, 0);
 function cifras() { return { triangulos: Math.round(triang), dibujos, lienzo: `${R.w}×${R.h}`, suavizado: R.ms, bruma: `${R.A.w}×${R.A.h}×${NL} celdas, 2 pasos cada una; luz ${R.V.w}×${R.V.h}×${NLUZ}`, ventisca: `${R.D.w}×${R.D.h}, hasta ${NIVELES[nivel].pasos} pasos`, puntos: NIVELES[nivel].motas * 3, copos: 7500, memoriaMB: +(memoria() / 1e6).toFixed(1), bajadoMB: +(bajado / 1e6).toFixed(2), nivel }; }
 if (Q.has('f')) {                                        // un fotograma exacto, para comparar: ?f=330[&w=1280&h=720]
   const W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720); document.body.classList.add('prueba'); cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const c_ = W / H < .8 ? 'V' : 'H';
-  window.pide = async (f, vivo = 0, viva = 0) => { await Promise.all(tramo(f, c_, true)); const t = performance.now(); dibuja(f, vivo, W, H, viva); gl.finish(); return { ms: performance.now() - t, err: gl.getError(), ...cifras() }; }; window.cambia = n => nivel = n; window.listo = JSON.stringify(await window.pide(+Q.get('f'), +(Q.get('vivo') || 0), +(Q.get('viva') || 0)));
+  window.pide = async (f, vivo = 0, viva = 0) => { await Promise.all(tramo(f, c_, true)); const t = performance.now(); U.vq = viva; dibuja(f, vivo, W, H, viva); gl.finish(); return { ms: performance.now() - t, err: gl.getError(), ...cifras() }; }; window.cambia = n => nivel = n; window.listo = JSON.stringify(await window.pide(+Q.get('f'), +(Q.get('vivo') || 0), +(Q.get('viva') || 0)));
 } else {
   // el tiempo de la película, como en pelicula.js: la rueda nunca la devuelve y, al soltar, ella termina el paso
   const calma = matchMedia('(prefers-reduced-motion: reduce)'), PG = gui.m.pagina, N = 960, INI = 24, ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
-  let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, sobre = null, parado = false, rAF = 0;
+  let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
   const maxY = () => document.documentElement.scrollHeight - cv.clientHeight, sitio = x => lim((x - INI) / (N - 1 - INI), 0, 1), quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (N - 1 - INI), elige = () => innerWidth / cv.clientHeight < .82 ? 'V' : 'H', MAXR = Math.min(devicePixelRatio || 1, 3);
   function apoyo(x) { if (x < INI + 2 || x > N - 8) return x; const a = PG.apoyos; if (dir > 0) { for (const p of a) if (p - 1 >= x) return p - 1; return x; } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x; }
   function avanza(dt) {
@@ -306,14 +307,14 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   }
   if (scrollY > innerHeight * .2) document.body.classList.add('lejos'); let primero = null;
   const cuadro = ah => {
-    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia;
+    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
     const cw = cv.clientWidth, ch = cv.clientHeight, C = NIVELES[nivel], e = Math.min(MAXR, C.alto / ch * (cw < ch ? 1.35 : 1)) * escala, W = Math.max(2, Math.round(cw * e / 8) * 8), H = Math.max(2, Math.round(ch * e / 8) * 8); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     cam = elige(); const pide = tramo(f, cam); if (!cuadro.ya) { if (!primero) { primero = 1; Promise.all(pide).then(() => primero = 2); } if (primero < 2) return; } else adelanta(f, cam);
     if (!dibuja(f, vivo, W, H, calma.matches ? 0 : 1, cam)) return; if (!cuadro.ya) { cuadro.ya = 1; document.body.classList.add('lista'); desde = ah; setTimeout(() => $('#portada')?.remove(), 1300); } rotula(f);
     // calidad: si no llega, baja; si va sobrado un buen rato, sube; si ni al mínimo llega, entra el vídeo
-    cuenta++; if (!FIJA && ah - desde > 2500) { if (med > 21) { lento += dt; bien = 0; } else if (med < 17.5) { bien += dt; lento = 0; } if (med > 110 && nivel > 0) { nivel = 0; escala = .7; cuadro.tope = 1; desde = ah - 1500; med = 40; lento = 0; } else if (lento > .8) { lento = 0; if (escala > .72) { escala *= .84; desde = ah - 1500; } else if (nivel > 0) { nivel--; escala = 1; desde = ah - 1200; } cuadro.tope = 1; med = 21; } else if (bien > 6 && !cuadro.tope && nivel < (MOVIL ? 2 : 3)) { bien = 0; desde = ah; nivel++; }
+    cuenta++; if (!FIJA && ah - desde > 2500) { if (med > 21) { lento += dt; bien = 0; } else if (med < 17.5) { bien += dt; lento = 0; } if (med > 110 && nivel > 0) { nivel = 0; escala = .7; cuadro.tope = 1; desde = ah - 1500; med = 40; lento = 0; } else if (lento > .8) { lento = 0; if (escala > .72) { escala *= .84; desde = ah - 1500; } else if (nivel > 0) { nivel--; escala = 1; desde = ah - 1200; } cuadro.tope = 1; med = 21; } else if (bien > 6 && !cuadro.tope && nivel < (MOVIL ? 2 : 4)) { bien = 0; desde = ah; nivel++; }
       if (nivel === 0 && escala < .72 && med > 42) { fatal += dt; if (fatal > 2.5) return aVideo('va lento', true); } else fatal = Math.max(0, fatal - dt); }
-    if (medir) { lat.push(ah); while (ah - lat[0] > 1000) lat.shift(); if (cuenta % 15 === 0) { const c = cifras(); medir.textContent = `${lat.length} imágenes/s   ${med.toFixed(1)} ms   fotograma ${f.toFixed(1)}\nnivel ${nivel}  escala ${escala.toFixed(2)}  lienzo ${c.lienzo}  suavizado ×${c.suavizado}\n${c.triangulos.toLocaleString('es')} triángulos  ${c.dibujos} dibujos  ${c.puntos.toLocaleString('es')} motas\nbruma ${c.bruma}\nventisca ${c.ventisca}\n${c.memoriaMB} MB en la gráfica  ${c.bajadoMB} MB bajados\ncargado: ${Object.keys(trozos).filter(k => trozos[k].o).join(' ')}`; } }
+    if (!medir.hidden) { lat.push(ah); while (ah - lat[0] > 1000) lat.shift(); if (cuenta % 15 === 0) { const c = cifras(); medir.textContent = `${lat.length} imágenes/s   ${med.toFixed(1)} ms   fotograma ${f.toFixed(1)}\nnivel ${nivel}  escala ${escala.toFixed(2)}  lienzo ${c.lienzo}  suavizado ×${c.suavizado}\n${c.triangulos.toLocaleString('es')} triángulos  ${c.dibujos} dibujos  ${c.puntos.toLocaleString('es')} motas\nbruma ${c.bruma}\nventisca ${c.ventisca}\n${c.memoriaMB} MB en la gráfica  ${c.bajadoMB} MB bajados\ncargado: ${Object.keys(trozos).filter(k => trozos[k].o).join(' ')}`; } }
   };
   // enlaces: con el tabulador, la película va hasta la bestia
   const mejor = k => { const a = PG[cam || elige()].sitio[k], v = PG.bestias[k].visible, d = v[1] - v[0]; let m = v[0], s = -1; a.forEach((c, i) => { const x = i * PG.paso; if (c && x >= v[0] + d * .2 && x <= v[1] - d * .35) { const p = c[4] + Math.min(.3, (c[2] - c[0]) * (c[3] - c[1]) * 3); if (p > s) { s = p; m = x; } } }); return m; };
@@ -321,11 +322,12 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   if (window.top !== window) for (const e of els) if (e.href) { e.target = '_blank'; e.rel = 'noopener'; }
   for (const e of els) { e.addEventListener('focus', () => { if (!raton) ve(sitio(mejor(e.dataset.b)) * maxY()); }); e.addEventListener('pointerenter', () => sobre = e); e.addEventListener('pointerleave', () => sobre = null);
     if (!e.href) { const t = ev => { ev.preventDefault(); sobre = e; setTimeout(() => { if (!e.matches(':hover')) sobre = null; }, 1400); }; e.addEventListener('click', t); e.addEventListener('keydown', ev => ev.key === 'Enter' && t(ev)); } }
-  casa.addEventListener('click', ev => { ev.preventDefault(); ve(0); });
+  casa.addEventListener('click', ev => { ev.preventDefault(); ve(0); toques = toques.filter(t => ev.timeStamp - t < 1200).concat(ev.timeStamp); if (toques.length > 2) { toques = []; medir.hidden = !medir.hidden; } });          // tres toques seguidos en el logo, o la tecla M: el medidor
+  addEventListener('keydown', ev => { if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) medir.hidden = !medir.hidden; }, S); let toques = [];
   // al girar el teléfono cambia la cámara, no el momento; y al volver de Legal se sigue donde se estaba
   let largo = maxY(); const situa = p => { largo = maxY(); scrollTo(0, p * largo); resto = 0; qAnt = quiere(); yAnt = scrollY; }; addEventListener('resize', () => { if (Math.abs(maxY() - largo) > 2) situa(sitio(obj)); }, S);
   addEventListener('pagehide', () => { try { sessionStorage.peli = sitio(f); } catch {} }, S); try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()); } catch {}
-  avanza(0); f = obj = quiere(); yAnt = scrollY; if (calma.matches) avanza(0); if (!Q.has('medir')) medir.remove(); else medir.hidden = false;
+  avanza(0); f = obj = quiere(); yAnt = scrollY; if (calma.matches) avanza(0); medir.hidden = !Q.has('medir');
   window.__directo = { para() { parado = true; cancelAnimationFrame(rAF); quita.abort(); }, get estado() { return { f, obj, cam, nivel, escala, med, nomAct, cargado: Object.keys(trozos).filter(k => trozos[k].o), bajado, memoria: memoria() }; } }; rAF = requestAnimationFrame(cuadro);
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); let n = 1; try { n = sessionStorage.perdido = +(sessionStorage.perdido || 0) + 1; } catch {} n > 1 ? aVideo('la gráfica se cayó', true) : setTimeout(() => location.reload(), 300); });
