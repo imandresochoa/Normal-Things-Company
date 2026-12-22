@@ -1,6 +1,7 @@
 import * as SH from './sombras.js?v=7b1cce02';
-import * as CA from './carga.js?v=73b405ee';
-import { aVideo } from './respaldo.js?v=028777a8';
+import * as CA from './carga.js?v=220a2ebd';
+import { aVideo, guarda } from './respaldo.js?v=683f5898';
+import { creaPaso } from './paso.js?v=969e7c32';
 import { creaMelena } from './melena.js?v=b23af5bf';
 const { NL, NLUZ } = SH, $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t;
@@ -280,17 +281,11 @@ if (Q.has('f')) {                                        // un fotograma exacto,
 } else {
   // el tiempo de la película, como en pelicula.js: la rueda nunca la devuelve y, al soltar, ella termina el paso
   const calma = matchMedia('(prefers-reduced-motion: reduce)'), PG = gui.m.pagina, N = 960, { INI, deSitio, alSitio: sitio } = CA, ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
-  let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vel = 0, meta = 0, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
+  let f = INI, obj = INI, quieto = 0, vel = 0, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
   const maxY = () => document.documentElement.scrollHeight - cv.clientHeight, quiere = () => deSitio(scrollY / Math.max(1, maxY())), elige = () => innerWidth / cv.clientHeight < .82 ? 'V' : 'H', MAXR = Math.min(devicePixelRatio || 1, 3);
-  function apoyo(x) { if (x < INI + 2 || x >= FIN) return x; const a = PG.apoyos; if (dir > 0) { if (x > 795) return FIN; for (const p of a) if (p - 1 >= x) return p - 1; return x; } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x; }
-  function avanza(dt) {
-    const y = scrollY; if (Math.abs(y - yAnt) > .5) { dir = Math.sign(y - yAnt); yAnt = y; quieto = 0; } else quieto += dt; const q = quiere();
-    if (calma.matches) { f = lim(Math.round(Math.round(q / 47.95) * 47.95), INI, FIN); return; }          // sin travelling: poses quietas cada dos segundos
-    if (qAnt === null) qAnt = q; const dq = Math.abs(q - qAnt); qAnt = q; if (dq) meta = resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5); else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) meta = p - q; }
-    resto += lim(meta - resto, -dt * 20, dt * 20); obj = lim(q + resto, INI, FIN);          // el paso se termina andando, no de golpe
-    // inercia: un muelle con amortiguación crítica, que guarda la velocidad; arranca y frena suave, y nunca se pasa ni rebota
-    const w = 7, x = f - obj, k = (vel + w * x) * dt, e = Math.exp(-w * dt); f = lim(obj + (x + k) * e, INI, FIN); vel = (vel - w * k) * e; if (Math.abs(obj - f) < .01 && Math.abs(vel) < .2) { f = obj; vel = 0; }
-  }
+  const P_ = creaPaso(PG.apoyos, quiere(), scrollY);
+  function avanza(dt) { const q = quiere(); if (calma.matches) { f = obj = lim(Math.round(Math.round(q / 47.95) * 47.95), INI, FIN); quieto = 1; return; }          // sin travelling: poses quietas cada dos segundos
+    f = P_.avanza(dt, q, scrollY); obj = P_.obj; vel = P_.vel; quieto = P_.quieto; }
   const caja = (c, n, f) => { const a = PG[c].sitio[n], k = f / PG.paso, i = lim(Math.floor(k), 0, a.length - 2), x = a[i], z = a[i + 1]; if (!x && !z) return null; if (!x || !z) return (x || z).slice(0, 4).concat(0); return x.map((v, j) => v + (z[j] - v) * lim(k - i, 0, 1)); };
   // si hay que recortar, se sigue a ella y a la bestia. Se calcula entero y se suaviza una vez
   const dentro = (x, r, a, z) => { const m = Math.max(0, Math.min(.07 * r, (r - (z - a)) / 2)); return lim(Math.min(Math.max(x, z + m - r), a - m), 0, 1 - r); }; let encDe = '', enc = null;
@@ -317,26 +312,30 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   }
   let primero = null;
   const mide = () => { const cw = cv.clientWidth, ch = cv.clientHeight, C = NIVELES[nivel], e = Math.min(MAXR, C.alto / ch * (cw < ch ? 1.35 : 1)) * escala, W = Math.max(2, Math.round(cw * e / 8) * 8), H = Math.max(2, Math.round(ch * e / 8) * 8); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [W, H]; };
+  // peldaños de calidad: nivel y escala. En el móvil se buscan 30 uniformes con holgura; en el ordenador, 60
+  const ESC = [[0, .7], [0, .84], [0, 1], [1, .85], [1, 1], [2, 1], [3, 1], [4, 1]], META = MOVIL ? 25 : 12.5, CLAVE = 'ntc-calidad', yo_ = () => `${MAXR}:${cv.clientWidth}x${cv.clientHeight}`; let esc = MOVIL ? 2 : 5;
+  const ponEsc = () => { [nivel, escala] = ESC[esc]; }, recuerda = () => guarda(CLAVE, JSON.stringify([yo_(), esc, Date.now()])), sabida = () => { try { const [a, b, t] = JSON.parse(guarda(CLAVE)); return a === yo_() && Date.now() - t < 3 * 864e5 && ESC[b] ? b : -1; } catch { return -1; } };
   const cuadro = ah => {
-    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; nace = calma.matches ? 1 : Math.min(1, nace + Math.min(.05, dt) / (CA.plan.vuelta ? .8 : 1.8)); (aire ||= { f }).dt = calma.matches ? 0 : dt; aire.f += aire.dt * 24; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
+    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; nace = calma.matches ? 1 : Math.min(1, nace + Math.min(.12, dt) / (CA.plan.vuelta ? .8 : 1.8)); (aire ||= { f }).dt = calma.matches ? 0 : dt; aire.f += aire.dt * 24; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
     const [W, H] = mide();
     cam = elige(); const pide = tramo(f, cam); if (!cuadro.ya) { if (!primero) { primero = 1; Promise.all(pide).then(() => primero = 2); } if (primero < 2) return; } else adelanta(f, cam);
     if (!dibuja(f, vivo, W, H, calma.matches ? 0 : 1, cam)) return; if (!cuadro.ya) { cuadro.ya = 1; document.body.classList.add('lista'); document.documentElement.classList.remove('sin'); desde = ah; } rotula(f);
-    // calidad: si no llega, baja; si va sobrado un buen rato, sube; si ni al mínimo llega, entra el vídeo
-    cuenta++; if (!FIJA && ah - desde > 2500) { if (med > 21) { lento += dt; bien = 0; } else if (med < 17.5) { bien += dt; lento = 0; } if (med > 110 && nivel > 0) { nivel = 0; escala = .7; cuadro.tope = 1; desde = ah - 1500; med = 40; lento = 0; } else if (lento > .8) { lento = 0; if (escala > .72) { escala *= .84; desde = ah - 1500; } else if (nivel > 0) { nivel--; escala = 1; desde = ah - 1200; } cuadro.tope = 1; med = 21; } else if (bien > 6 && !cuadro.tope && nivel < (MOVIL ? 2 : 4)) { bien = 0; desde = ah; nivel++; }
-      if (nivel === 0 && escala < .72 && med > 42) { fatal += dt; if (fatal > 2.5) return aVideo('va lento', true); } else fatal = Math.max(0, fatal - dt); }
+    // la calidad se elige antes de abrir. Después solo baja, y solo mientras la película corre: nunca a la vista ni al pararse
+    cuenta++; if (!FIJA && ah - desde > 2500) { lento = med > (MOVIL ? 45 : 24) ? lento + dt : Math.max(0, lento - dt); if (lento > 1.5 && esc > 0 && (Math.abs(vel) > 40 || med > 110)) { esc = Math.max(0, esc - (med > 70 ? 3 : 1)); ponEsc(); recuerda(); lento = 0; desde = ah - 1000; }
+      if (esc === 0 && med > 50) { fatal += dt; if (fatal > 2.5) return aVideo('va lento', true); } else fatal = Math.max(0, fatal - dt); }
     if (!medir.hidden) { lat.push(ah); while (ah - lat[0] > 1000) lat.shift(); if (cuenta % 15 === 0) { const c = cifras(); medir.textContent = `${lat.length} imágenes/s   ${med.toFixed(1)} ms   fotograma ${f.toFixed(1)}\nnivel ${nivel}  escala ${escala.toFixed(2)}  lienzo ${c.lienzo}  suavizado ×${c.suavizado}\n${c.triangulos.toLocaleString('es')} triángulos  ${c.dibujos} dibujos  ${c.puntos.toLocaleString('es')} motas\nbruma ${c.bruma}\nventisca ${c.ventisca}\n${c.memoriaMB} MB en la gráfica  ${c.bajadoMB} MB bajados\ncargado: ${Object.keys(trozos).filter(k => trozos[k].o).join(' ')}`; } }
   };
   // enlaces: con el tabulador, la película va hasta la bestia
   const mejor = k => { const a = PG[cam || elige()].sitio[k], v = PG.bestias[k].visible, d = v[1] - v[0]; let m = v[0], s = -1; a.forEach((c, i) => { const x = i * PG.paso; if (c && x >= v[0] + d * .2 && x <= v[1] - d * .35) { const p = c[4] + Math.min(.3, (c[2] - c[0]) * (c[3] - c[1]) * 3); if (p > s) { s = p; m = x; } } }); return m; };
-  const ve = y => scrollTo({ top: y, behavior: calma.matches ? 'auto' : 'smooth' }); let raton = false; const quita = new AbortController(), S = { signal: quita.signal }; addEventListener('pointerdown', () => raton = true, { capture: true, ...S }); addEventListener('keydown', () => raton = false, { capture: true, ...S });
+  const ve = y => scrollTo({ top: y, behavior: calma.matches ? 'auto' : 'smooth' }); let raton = false; const quita = new AbortController(), S = { signal: quita.signal }; addEventListener('pointerdown', () => raton = true, { capture: true, ...S }); addEventListener('keydown', e => { raton = false; if (/^( |Arrow|Page|Home|End)/.test(e.key)) P_.mano = 'tecla'; }, { capture: true, ...S });
+  const O = { passive: true, ...S }; addEventListener('wheel', e => P_.rueda(e.deltaY, e.deltaMode, e.timeStamp), O); addEventListener('touchstart', () => P_.mano = 'dedo', O); for (const n of ['touchend', 'touchcancel']) addEventListener(n, e => { if (!e.touches.length) P_.mano = 'suelto'; }, O);
   if (window.top !== window) for (const e of els) if (e.href) { e.target = '_blank'; e.rel = 'noopener'; }
   for (const e of els) { e.addEventListener('focus', () => { if (!raton) ve(sitio(mejor(e.dataset.b)) * maxY()); }); e.addEventListener('pointerenter', () => sobre = e); e.addEventListener('pointerleave', () => sobre = null);
     if (!e.href) { const t = ev => { ev.preventDefault(); sobre = e; setTimeout(() => { if (!e.matches(':hover')) sobre = null; }, 1400); }; e.addEventListener('click', t); e.addEventListener('keydown', ev => ev.key === 'Enter' && t(ev)); } }
   casa.addEventListener('click', ev => { ev.preventDefault(); ve(0); toques = toques.filter(t => ev.timeStamp - t < 1200).concat(ev.timeStamp); if (toques.length > 2) { toques = []; medir.hidden = !medir.hidden; } });          // tres toques seguidos en el logo, o la tecla M: el medidor
   addEventListener('keydown', ev => { if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) medir.hidden = !medir.hidden; }, S); let toques = [];
   // al girar el teléfono cambia la cámara, no el momento; y al volver de Legal se sigue donde se estaba
-  let largo = maxY(); const situa = p => { largo = maxY(); scrollTo(0, p * largo); resto = 0; qAnt = quiere(); yAnt = scrollY; }; addEventListener('resize', () => { if (Math.abs(maxY() - largo) > 2) situa(sitio(obj)); }, S);
+  let largo = maxY(); const situa = p => { largo = maxY(); scrollTo(0, p * largo); P_.situa(quiere(), scrollY); }; addEventListener('resize', () => { if (Math.abs(maxY() - largo) > 2) situa(sitio(obj)); }, S);
   addEventListener('pagehide', () => { try { sessionStorage.peli = sitio(f); } catch {} }, S);
   // ---- antes de abrir: todo en la gráfica y unos cuadros de calentamiento con cada bestia, para que luego no haya tirones
   {
@@ -346,10 +345,15 @@ if (Q.has('f')) {                                        // un fotograma exacto,
     await Promise.race([Promise.all([primero_, Promise.all(Object.values(T_))]), Promise.all([primero_, tarde])]); ya = true; await cadena;
     const valla = async () => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); do await new Promise(s => setTimeout(s, 4)); while (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t < 4000); gl.deleteSync(s); };
     const c = elige(), q = quiere(), pasa = plan.vuelta || calma.matches ? [] : [300, 450, 560, 650, 710, FIN].filter(x => CA.hace_falta(c, x, 0).every(n => trozos[n]?.o)), t0 = performance.now(); aire = { f: q, dt: 0 }; U.vq = 1; U.caricia = 0;
+   
+    if (!FIJA && !calma.matches) {                       // se cronometra el tramo más caro y se elige el peldaño, todavía en negro
+      const b = sabida(); if (b >= 0) { esc = b; ponEsc(); } else if (pasa.length) {
+        const x = pasa.includes(710) ? 710 : pasa[pasa.length - 1], t1 = performance.now(), queda = () => performance.now() - t1 < 2500, prueba = async () => { ponEsc(); aire.dt = 1 / 60; dibuja(x, 0, ...mide(), 1, c); await valla(); const t = performance.now(); for (let k = 1; k < 6; k++) dibuja(x + k * .4, 0, ...mide(), 1, c); await valla(); return (performance.now() - t) / 5; };
+        let ms = await prueba(); if (ms > META * 2.5) esc = 0; else if (ms > META) while (esc > 0 && ms > META && queda()) { esc--; ms = await prueba(); } else while (esc < (MOVIL ? 5 : 7) && queda()) { esc++; if (await prueba() > META) { esc--; break; } } ponEsc(); recuerda(); aire = { f: q, dt: 0 }; } }
     for (let k = 0; k < pasa.length && performance.now() - t0 < 6000; k++) { dibuja(pasa[k], 0, ...mide(), 1, c); await valla(); CA.avisa('calienta', (k + 1) / pasa.length); }
     await Promise.all(tramo(q, c, true)); aire = null; dibuja(q, 0, ...mide(), 1, c); await valla(); const e = gl.getError(); if (e) throw Error('error de la gráfica ' + e); CA.avisa('calienta', 1); await CA.termina(); nace = 0;
   }
-  avanza(0); f = obj = quiere(); yAnt = scrollY; if (calma.matches) avanza(0); medir.hidden = !Q.has('medir');
+  P_.coloca(quiere(), scrollY); avanza(0); medir.hidden = !Q.has('medir');
   window.__directo = { para() { parado = true; cancelAnimationFrame(rAF); quita.abort(); }, get estado() { return { f, obj, cam, nivel, escala, med, nomAct, cargado: Object.keys(trozos).filter(k => trozos[k].o), bajado: CA.cuenta.bajado, memoria: memoria() }; } }; rAF = requestAnimationFrame(cuadro);
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); let n = 1; try { n = sessionStorage.perdido = +(sessionStorage.perdido || 0) + 1; } catch {} n > 1 ? aVideo('la gráfica se cayó', true) : setTimeout(() => location.reload(), 300); });

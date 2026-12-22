@@ -36,31 +36,40 @@ export function hace_falta(c, f, largo) {                // la nieve y las besti
 export function orden(c, f) { const de = n => TRAMO[n] ? TRAMO[n][0] : +n.slice(8), d = n => { const x = de(n) - f; return x < -120 ? 960 - x : Math.max(0, x); }; return [...claves(c), ...Object.keys(TRAMO)].sort((a, b) => d(a) - d(b)); }
 
 // ---- el logo es la barra de carga
-export const plan = { cam: 'H', f: 24, vuelta: false, primero: [], todo: [] }; let real = { baja: 0, prog: 0, sube: 0, calienta: 0 }, quiere = [], p = 0, meta = 0, fin = null, tramos = null, ant = 0, y0 = 0, video = 0, abierta = !raiz.classList.contains('cargando'), pMov = 0, tMov = 0;
+export const plan = { cam: 'H', f: 24, vuelta: false, primero: [], todo: [] };
+const T85 = -2 * Math.log(1 - .85 / .9), alT = p => p <= .85 ? -2 * Math.log(1 - p / .9) : T85 + (p - .85) * 40, deT = t => t <= T85 ? .9 * (1 - Math.exp(-t / 2)) : .85 + (t - T85) / 40;      // el avance mínimo, por tiempo: el mismo que escribe index.html
+let real = { baja: 0, prog: 0, sube: 0, calienta: 0 }, quiere = [], p = 0, meta = 0, fin = null, tramos = null, ant = 0, y0 = 0, video = 0, abierta = !raiz.classList.contains('cargando'), pMov = 0, tMov = 0;
 export const avisa = (k, x) => { real[k] = Math.max(real[k], x); };
 export const basta = l => { quiere = [...BASE, ...l]; };  // con esto se abre: el dibujo cuenta solo lo que falta para eso
 function progreso() {
   if (video) return Math.max(meta, 1 - Math.exp(-(performance.now() - video) / 9000));
   let a = 0, b = 0; for (const n of quiere) { const q = DATOS[n]?.[1] || 1; a += q * (hecho[n] || 0); b += q; } real.baja = b ? a / b : 0; return .74 * real.baja + .08 * real.prog + .11 * real.sube + .07 * real.calienta;
 }
-function dibujaLogo() { const t = document.querySelectorAll('.casa path'); if (!tramos) { const l = [...t].map(x => x.getTotalLength()), s = l.reduce((a, b) => a + b, 0); let q = 0; tramos = l.map(x => [q / s, (q += x) / s]); } t.forEach((e, i) => { const [a, b] = tramos[i], u = calma.matches ? 1 : lim((p - a) / (b - a), 0, 1); e.style.visibility = u > 0 ? '' : 'hidden'; e.style.strokeDashoffset = 1 - u; }); }
+const trazos = () => document.querySelectorAll('.trazo path'), largoDe = e => +e.style.getPropertyValue('--l');
+function dibujaLogo(t) {
+  const L = trazos(); if (!tramos) { const l = [...L].map(largoDe), s = l.reduce((a, b) => a + b, 0); let q = 0; tramos = l.map(x => [q / s, (q += x) / s, x]); p = [...L].reduce((a, e, i) => a + tramos[i][2] * (1 - lim(parseFloat(getComputedStyle(e).strokeDashoffset) / tramos[i][2] || 0, 0, 1)), 0) / s; T0 = alT(p) - t / 1000; }      // sigue desde donde lo dejó el CSS
+  if (calma.matches) return; L.forEach((e, i) => { const [a, b, l] = tramos[i], u = lim((p - a) / (b - a), 0, 1); e.style.animation = 'none'; e.style.strokeDashoffset = (u > 0 ? l * (1 - u) : l + 4) + 'px'; });
+  // si está casi escrito y aún falta, un brillo recorre la línea en bucle
+  const c = $('.casa'), si = p > .96 && !fin; if (si !== brilla) { brilla = si; t0B = t; c.classList.toggle('brilla', si); } if (si || !c.dataset.limpio) { const h = si ? (t - t0B) / 2200 % 1.25 : 9; document.querySelectorAll('.tenue path').forEach((e, i) => { const [a, b, l] = tramos[i], u = lim((h - .16 - a) / (b - a), 0, 1) * l, v = lim((h - a) / (b - a), 0, 1) * l; e.style.strokeDasharray = si ? `${(v - u).toFixed(2)}px 999px` : ''; e.style.strokeDashoffset = si ? (v - 2 * u + 999).toFixed(2) + 'px' : ''; e.style.visibility = si && v <= u ? 'hidden' : ''; }); c.dataset.limpio = si ? '' : 1; }
+}
+let T0 = 0, brilla = false, t0B = 0;
 function late(t) {
-  if (abierta) return; requestAnimationFrame(late); const dt = Math.min(.05, (t - ant) / 1000 || 0); ant = t; meta = Math.max(meta, fin ? 1 : Math.min(.97, progreso()));
-  const d = meta - p; if (meta > pMov + .002) { pMov = meta; tMov = t; } if (document.hidden) tMov = t; if (!fin && t - tMov > 25000) return rinde(); p = Math.min(meta, p + Math.min(Math.max(d * (1 - Math.exp(-dt * 6)), fin ? dt * .3 : 0), dt / (plan.vuelta ? .35 : 1.15))); dibujaLogo(); if (fin && p >= 1) { const f = fin; fin = null; setTimeout(f, plan.vuelta ? 0 : 220); }
+  if (abierta) return; requestAnimationFrame(late); const dt = Math.min(.05, (t - ant) / 1000 || 0), r = progreso(); ant = t; if (r > pMov + .002) { pMov = r; tMov = t; } if (document.hidden) tMov = t; if (!fin && t - tMov > 25000) return rinde();
+  meta = fin ? 1 : Math.max(meta, Math.min(.97, r), Math.min(.985, deT(T0 + t / 1000))); const d = meta - p; p = Math.min(meta, p + Math.min(Math.max(d * (1 - Math.exp(-dt * 6)), fin ? dt * .6 : dt * .004), dt / (plan.vuelta || fin ? .55 : 1.15))); dibujaLogo(t); if (fin && p >= 1) { const f = fin; fin = null; setTimeout(f, plan.vuelta ? 0 : 160); }
 }
 const maxY = () => raiz.scrollHeight - $('#peli').clientHeight, quieto = e => e.preventDefault(), clava = () => { if (Math.abs(scrollY - y0) > 1) scrollTo(0, y0); }, teclas = e => { if ([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault(); };
 const NO = { passive: false }; let pos = 0; const gira = () => { y0 = Math.round(pos * maxY()); clava(); };
 export function empieza(enDirecto) {
   let g = 0; try { g = +sessionStorage.peli || 0; } catch {} const t = performance.getEntriesByType('navigation')[0]?.type; try { history.scrollRestoration = 'manual'; } catch {}
   if (g > 0 && (t === 'back_forward' || t === 'reload')) pos = lim(g, 0, 1); plan.vuelta = t === 'back_forward' && pos > 0; gira();
-  const casa = $('.casa'); casa.classList.add('viva'); if (!abierta) { addEventListener('wheel', quieto, NO); addEventListener('touchmove', quieto, NO); addEventListener('keydown', teclas); addEventListener('scroll', clava); addEventListener('resize', gira); }
+  const casa = $('.casa'); if (!abierta) { addEventListener('wheel', quieto, NO); addEventListener('touchmove', quieto, NO); addEventListener('keydown', teclas); addEventListener('scroll', clava); addEventListener('resize', gira); }
   if (!plan.vuelta && !abierta) casa.classList.add('grande'); $('#largo').setAttribute('aria-busy', 'true');
   const s = document.createElement('p'); s.id = 'estado'; s.setAttribute('role', 'status'); document.body.append(s); setTimeout(() => { if (!abierta) s.textContent = 'Loading'; }, 400);
   if (enDirecto) { plan.cam = innerWidth / $('#peli').clientHeight < .82 ? 'V' : 'H'; plan.f = deSitio(pos); plan.primero = hace_falta(plan.cam, plan.f, plan.vuelta ? 0 : TERCIO); plan.todo = orden(plan.cam, plan.f); basta(plan.vuelta ? plan.primero : plan.todo);
     BASE.forEach((n, i) => pide(n, i)); plan.primero.forEach((n, i) => pide(n, 10 + i)); plan.todo.forEach((n, i) => pide(n, 1000 + i)); } else video = performance.now();
-  if (abierta) return; dibujaLogo(); requestAnimationFrame(late);
+  if (abierta) return; dibujaLogo(performance.now()); requestAnimationFrame(late);
 }
-const suelta = () => { abierta = true; raiz.classList.remove('cargando'); $('#largo').removeAttribute('aria-busy'); $('#estado').textContent = ''; removeEventListener('wheel', quieto, NO); removeEventListener('touchmove', quieto, NO); removeEventListener('keydown', teclas); removeEventListener('scroll', clava); removeEventListener('resize', gira); document.querySelectorAll('.casa path').forEach(e => e.removeAttribute('style')); };
+const suelta = () => { abierta = true; $('#largo').removeAttribute('aria-busy'); $('#estado').textContent = ''; removeEventListener('wheel', quieto, NO); removeEventListener('touchmove', quieto, NO); removeEventListener('keydown', teclas); removeEventListener('scroll', clava); removeEventListener('resize', gira); const v = $('.casa svg'); if (!calma.matches) v.animate({ opacity: [getComputedStyle(v).opacity, 1] }, 400); raiz.classList.remove('cargando', 'vuelta'); $('.casa').classList.remove('brilla'); document.querySelectorAll('.casa path').forEach(e => { for (const k of ['animation', 'stroke-dashoffset', 'stroke-dasharray', 'visibility']) e.style.removeProperty(k); }); };
 export function rinde() { if (abierta) return; suelta(); $('.casa').classList.remove('grande'); fin?.(); window.__red?.(); }      // nada avanza: imagen fija y enlaces; si luego llega, entra igual
 export const alVideo = () => { video ||= performance.now(); };
 // acaba el dibujo y abre: el mismo logo encoge hasta su esquina
