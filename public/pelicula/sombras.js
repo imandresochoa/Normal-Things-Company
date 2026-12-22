@@ -200,7 +200,8 @@ const ELLA = `uniform vec3 pie;uniform float tv,viva,vt,vq;
 float racha(float t){float a=.5+.5*sin(t*1.25+1.7*sin(t*.47)),b=.5+.5*sin(t*.61+2.+sin(t*.29));return a*a*(.45+.55*b)+.25*b;}
 vec3 ondea(vec3 p){float s=dot(p.xy,vec2(.866,-.5)),h=smoothstep(1.15,.2,p.z),g=racha(vt-s*.35),e=(.12+1.9*clamp(s+.02,0.,.55))*h*viva*(.25+.75*vq),o=sin(s*8.5-vt*7.4+p.z*3.)*.6+sin(s*15.-vt*11.7-p.z*5.+1.)*.25;
   return p+vec3(.866,-.5,0.)*e*(g-.45)*.13+vec3(.5,.866,0.)*e*o*(.03+.07*g)+vec3(0.,0.,1.)*e*(g*.10+o*.025-.035);}
-vec3 mece(vec3 p,float k){float o=sin(tv*2.6-p.x*3.-p.z*2.2)+.45*sin(tv*5.3-p.x*7.+p.z*5.+1.);return p+vec3(.866,-.5,.10)*(o+.1)*viva*k;}`;
+vec3 gira(vec3 d,float a,float b){float c=cos(a),s=sin(a),w=dot(d.xy,vec2(.866,-.5)),l=dot(d.xy,vec2(.5,.866));vec2 q=vec2(w*c-d.z*s,w*s+d.z*c);w=q.x;c=cos(b);s=sin(b);vec2 r=vec2(w*c-l*s,w*s+l*c);return vec3(vec2(.866,-.5)*r.x+vec2(.5,.866)*r.y,q.y);}
+vec3 mece(vec3 p,float k){float o=sin(tv*2.6-p.x*3.-p.z*2.2)+.45*sin(tv*5.3-p.x*7.+p.z*5.+1.);return p+vec3(.866,-.5,.10)*(o+.35)*viva*k;}`;
 const FELLA = AIRE + ALT + POLVO + LUZ + TAPA + `
 vec2 tapa(vec2 u,vec3 p,float lum){vec3 e=p-cC;float d=length(e);e/=d;float s=0.,t=1.,v=luzEn(u,d),J=sol*v*(fase(dot(e,L))+.035)+amb*(.72+.28*v);
   for(int i=0;i<6;i++){float a=.05*(exp2(float(i)*.8)-1.),h=.05*(exp2(float(i+1)*.8)-1.)-a,x=d-a-h*.5,o=exp(-polvo(cC+e*x,x)*h);s=s*o+(1.-o)*J;t*=o;}
@@ -208,19 +209,26 @@ vec2 tapa(vec2 u,vec3 p,float lum){vec3 e=p-cC;float d=length(e);e/=d;float s=0.
 export const cuerpo = [COM + VER + ELLA + `layout(location=0)in vec3 a;layout(location=1)in vec3 n;layout(location=2)in float t;out vec3 p,m;out float he;void main(){he=t<254.5?exp(-t*.5/254./.055):0.;float k=t<254.5?smoothstep(1.05,.15,a.z)*.028:0.;p=pie+(t<254.5?ondea(mece(a,k)):a);m=n;gl_Position=VP*vec4(p,1.);}`,
   COM + FELLA + `in vec3 p,m;in float he;uniform vec2 px;uniform float ni;out vec4 o;void main(){vec3 n=normalize(m),v=normalize(cC-p);if(dot(n,v)<0.)n=-n;float ca=pow(1.-max(dot(n,v),0.),4.),co=max(dot(n,L)+.25,0.),so_=sol*(1.-tapaC(p));
   float r=(.0030+.012*amb*(.5+.5*n.z)+so_*.012*co*co+so_*.004*ca*max(dot(-v,L),0.))*ni+.0035+.034*he;o=vec4(tapa(gl_FragCoord.xy*px,p,r).x,-1.,0.,1.);}`];
-export const melena = [COM + VER + ELLA + `uniform sampler2D Q;uniform vec2 pant;uniform float grueso;uniform int porGuia;uniform highp usampler2D J;out vec3 p;out float la;out float s_;out float br;
+export const melena = [COM + VER + ELLA + `uniform sampler2D Q;uniform vec2 pant;uniform float grueso,fija;uniform int porGuia;uniform highp usampler2D J;out vec3 p;out float la;out float s_;out float br;
 uint pcg(inout uint s){s=s*747796405u+2891336453u;uint w=((s>>((s>>28u)+4u))^s)*277803737u;return(w>>22u)^w;}
 float rz(inout uint s){return float(pcg(s))/4294967295.;}
 vec3 cu(int g,float x){int i=int(min(floor(x),7.));float f=x-float(i);vec3 a=texelFetch(Q,ivec2(max(i-1,0),g),0).xyz,b=texelFetch(Q,ivec2(i,g),0).xyz,c=texelFetch(Q,ivec2(i+1,g),0).xyz,d=texelFetch(Q,ivec2(min(i+2,8),g),0).xyz;
   return b+.5*f*(c-a+f*(2.*a-5.*b+4.*c-d+f*(3.*(b-c)+d-a)));}
-vec3 hebra(int g,uvec2 j,float x,vec4 z,vec4 y){float u=x/8.,k=1.-.86*u;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x*k+(cu(int(j.y),x)-q)*z.y*k;
+vec3 hebra(int g,uvec2 j,float x,vec4 z,vec4 y){if(fija<.5){float at=step(1.,texelFetch(Q,ivec2(0,g),0).w);          // en vivo: la hebra no sale de su mechón, y se cierra hacia la punta
+    float u=x/8.;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x+(cu(int(j.y),x)-q)*z.y*.6;vec3 e=y.xyz*2.-1.;float r5=pow(z.z,6.);
+    return q+e*(mix(.0065*(1.-.72*u),.0036,at)+mix(.030,.016*(1.-u)*2.,at)*r5*u*u)+vec3(sin(u*7.+z.z*40.),sin(u*8.+y.x*40.+1.),sin(u*6.+y.y*40.+2.))*.0042*u;}
+float u=x/8.,k=1.-.86*u;vec3 q=cu(g,x);q+=(cu(int(j.x),x)-q)*z.x*k+(cu(int(j.y),x)-q)*z.y*k;
   float r5=pow(z.z,5.);q+=(y.xyz*2.-1.)*.0062*(1.-.55*u);vec3 w=vec3(sin(u*9.+z.z*40.),sin(u*11.+y.x*40.+1.),sin(u*8.+y.y*40.+2.));
-  q+=w*.42*(.011+.045*r5)*pow(u,.8);float o=sin(6.283*(u*1.3+y.z)-tv*2.4),o2=sin(6.283*(u*2.4+z.w)-tv*4.6);q+=vec3(y.x-.5,y.y-.5,y.z-.5)*2.*(o*.05*pow(u,1.2)+o2*.02*u*u);return q;}
+  q+=w*.42*(.011+.045*r5)*pow(u,.8);float o=sin(6.283*(u*1.3+y.z)-tv*2.4),o2=sin(6.283*(u*2.4+z.w)-tv*4.6);q+=vec3(y.x-.5,y.y-.5,y.z-.5)*2.*(o*.05*pow(u,1.2)+o2*.02*u*u);
+  // con las guías guardadas: la melena entera sube y cae con cada racha, y la onda viaja de la raíz a la punta; se gira en torno a la raíz para no estirarla
+  q=mece(q,.05*u*u);vec3 ra=texelFetch(Q,ivec2(0,g),0).xyz;float me=dot(ra,vec3(23.,17.,31.))+z.w*.8,tt=vt-.42*u-.05*sin(me),gg=racha(tt),k_=viva*(.25+.75*vq)*pow(u,.55);
+  float a_=(gg-.33)*.62+.13*sin(tt*4.3+me*.35)+.07*sin(tt*9.1+me)*u,b_=.13*sin(tt*2.1+me*.2)+.10*sin(tt*6.3+me*.7)*u;return ra+gira(q-ra,a_*k_,b_*k_);}
 void main(){int g=gl_InstanceID/porGuia;uvec2 j=texelFetch(J,ivec2(0,g),0).xy;uint s=uint(gl_InstanceID)*2654435761u+5u;vec4 z=vec4(rz(s)*.62,rz(s)*.55,rz(s),rz(s)),y=vec4(rz(s),rz(s),rz(s),rz(s));
-  int k=gl_VertexID>>1;float lado=float(gl_VertexID&1)*2.-1.,x=float(k)/13.*8.*(.28+.72*y.w*sqrt(y.w));p=pie+hebra(g,j,x,z,y);vec3 p2=pie+hebra(g,j,min(x+.15,8.),z,y);
+  int k=gl_VertexID>>1;float lado=float(gl_VertexID&1)*2.-1.,x=float(k)/13.*8.*mix(.28+.72*y.w*sqrt(y.w),.97,step(1.,texelFetch(Q,ivec2(0,g),0).w)*step(fija,.5));p=pie+hebra(g,j,x,z,y);vec3 p2=pie+hebra(g,j,min(x+.15,8.),z,y);
   vec4 A=VP*vec4(p,1.),T=VP*vec4(p2,1.);vec2 d=(T.xy/T.w-A.xy/A.w)*pant;d=length(d)>1e-6?normalize(d):vec2(1.,0.);float u=x/8.;
-  float v_=float(k)/13.,an=grueso*(1.-.93*v_)*pant.y/(cT.y*A.w),mi=max(an,1.);la=min(1.,an/mi)*(1.-.55*v_)*smoothstep(.5,.8,p.z-pie.z)*(k==13?.0:1.);s_=u;br=z.w*z.w*z.w*7.5;A.xy+=vec2(-d.y,d.x)*lado*mi/pant*A.w;gl_Position=A;}`,
-  COM + FELLA + `in vec3 p;in float la;in float s_;in float br;uniform vec2 px;uniform float ni;out vec4 o;void main(){float a=sol*(1.-tapaC(p)),r=(.0022+.010*amb+a*.0032*s_*max(dot(normalize(p-cC),L),0.))*ni+(.0010+.016*amb*ni+a*.0042*(.4+.6*ni))*br;o=vec4(tapa(gl_FragCoord.xy*px,p,r).x,-1.,0.,la);}`];
+  float v_=float(k)/13.,an=grueso*(1.-(fija<.5?.45:.93)*v_)*pant.y/(cT.y*A.w),mi=max(an,1.);la=min(1.,an/mi)*(1.-.55*v_)*smoothstep(.5,.8,p.z-pie.z)*(k==13?.0:1.);s_=u;if(fija<.5){float me=fract(texelFetch(Q,ivec2(0,g),0).w);la=min(1.,an/mi)*(1.-.30*v_)*smoothstep(.45,.7,p.z-pie.z)*(k==13?.0:1.);br=(.15+.85*me*me)*(.35+1.3*z.w*z.w);vec3 t=normalize(p2-p);br*=.35+.65*sqrt(max(0.,1.-t.z*t.z))+.5*smoothstep(.0,.35,u);}else br=0.;A.xy+=vec2(-d.y,d.x)*lado*mi/pant*A.w;
+  if(fija<.5){float at=step(1.,texelFetch(Q,ivec2(0,g),0).w),ab=fija<.1?.085:mix(.06,.075*smoothstep(.35,.6,u)*(1.-smoothstep(.78,.92,u)),at);vec4 B=VP*vec4(p+normalize(cC-p)*ab,1.);A.z=B.z/B.w*A.w;}gl_Position=A;}`,          // lo suelto, por encima del abrigo aunque el tramo recto lo roce; lo recogido, solo la bolsa de la nuca
+  COM + FELLA + `in vec3 p;in float la;in float s_;in float br;uniform vec2 px;uniform float ni;out vec4 o;void main(){float a=sol*(1.-tapaC(p)),r=(.0022+.010*amb+a*.0032*s_*max(dot(normalize(p-cC),L),0.))*ni+(.0200+.26*amb*ni+a*.0150*(.4+.6*ni))*br;o=vec4(tapa(gl_FragCoord.xy*px,p,r).x,-1.,0.,la);}`];
 export const pielCuello = [COM + VER + ELLA + `uniform sampler2D E;uniform vec3 lo,hi;uniform vec2 pant;layout(location=0)in uint i;layout(location=1)in vec3 a;layout(location=2)in vec3 b;layout(location=3)in vec3 c;out vec3 p;out float la;
 void main(){int k=gl_VertexID>>1;float l=float(gl_VertexID&1)*2.-1.;vec3 r=texelFetch(E,ivec2(int(i)&127,int(i)>>7),0).xyz,q0=mix(lo,hi,a),q1=mix(lo,hi,b),q2=mix(lo,hi,c);p=pie+r+(k==0?q0:k==1?q1:q2);vec3 t=k==2?q2-q1:q1-q0;
   vec4 A=VP*vec4(p,1.),T=VP*vec4(p+t*.2,1.);vec2 d=normalize((T.xy/T.w-A.xy/A.w)*pant+1e-5);float an=.0009*(k==2?.2:1.)*pant.y/(cT.y*A.w),mi=max(an,1.);la=min(1.,an/mi)*(k==2?.4:1.)*step(.6,min(r.z,p.z-pie.z));A.xy+=vec2(-d.y,d.x)*l*mi/pant*A.w;gl_Position=A;}`,

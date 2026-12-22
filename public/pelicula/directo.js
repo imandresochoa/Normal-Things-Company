@@ -75,9 +75,9 @@ const repite = (v, modo, n, m) => { gl.bindVertexArray(v || vacio); gl.drawArray
 
 // ------------------------------------------------------------------ calidad
 // se adapta sola: primero la resolución, luego la bruma y el pelo. ?calidad=0..4 la fija
-const NIVELES = [{ alto: 540, ms: 0, lat: [96, 54], pasos: 48, pelo: .5, hijos: 2, motas: 24000, heb: 4, suave: .8 }, { alto: 720, ms: 2, lat: [128, 72], pasos: 56, pelo: .6, hijos: 2, motas: 36000, heb: 5, suave: .7 },
-  { alto: 900, ms: 4, lat: [240, 135], pasos: 88, pelo: 1, hijos: 3, motas: 60000, heb: 12, suave: .4 }, { alto: 1440, ms: 4, lat: [320, 180], pasos: 88, pelo: 1, hijos: 4, motas: 60000, heb: 16, suave: .3 },
-  { alto: 2160, ms: 2, lat: [384, 216], pasos: 88, pelo: 1, hijos: 5, motas: 60000, heb: 22, suave: .22 }];          // solo en ordenador: la densidad real de la pantalla
+const NIVELES = [{ alto: 540, ms: 0, lat: [96, 54], pasos: 48, pelo: .5, hijos: 2, motas: 24000, heb: 4, suave: .6 }, { alto: 720, ms: 2, lat: [128, 72], pasos: 56, pelo: .6, hijos: 2, motas: 36000, heb: 5, suave: .5 },
+  { alto: 900, ms: 4, lat: [240, 135], pasos: 88, pelo: 1, hijos: 3, motas: 60000, heb: 12, suave: .25 }, { alto: 1440, ms: 4, lat: [320, 180], pasos: 88, pelo: 1, hijos: 4, motas: 60000, heb: 16, suave: .16 },
+  { alto: 2160, ms: 2, lat: [384, 216], pasos: 88, pelo: 1, hijos: 5, motas: 60000, heb: 22, suave: .12 }];          // solo en ordenador: la densidad real de la pantalla
 let nivel = +(Q.get('calidad') ?? (MOVIL ? 1 : 2)); const FIJA = Q.has('calidad') || Q.has('f');
 
 // ------------------------------------------------------------------ montaje
@@ -162,9 +162,9 @@ function suma(m, b, c, K, o, paso, n, A) {                // media + componentes
   for (let j = 0, q = 0; j < K; j++) { const w = c[j]; for (let i = 0; i < n * 3; i++) s[i] += b[q++] * w; }
   for (let i = 0, d = 0; i < n; i++, d += paso) { const x = s[i], y = s[n + i], z = s[2 * n + i]; o[d] = A[0] * x + A[1] * y + A[2] * z + A[3]; o[d + 1] = A[4] * x + A[5] * y + A[6] * z + A[7]; o[d + 2] = A[8] * x + A[9] * y + A[10] * z + A[11]; }
 }
-const gB = new Float32Array(NG * 4), melena = creaMelena(NG / 9, Q.get('melena') === 'a' ? 'a' : 'b');
+const gB = new Float32Array(NG * 4), MEL = Q.get('melena') || 'b', melena = MEL === '0' ? null : creaMelena(NG / 9, MEL === 'a' ? 'a' : 'b'); /* ?melena=0: la de las guías guardadas */
 let feElla = -1, enc_ = null;
-function peina(t, dt, nuevo) { const c = peina.f !== feElla; if (!c && !nuevo && !dt) return; peina.f = feElla; melena.avanza(gB, eV, fig.etipo, t, dt, gV, nuevo, c); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.Q); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, NG / 9, gl.RGBA, gl.FLOAT, gV); }
+function peina(t, dt, nuevo) { const c = peina.f !== feElla; if (!c && !(melena && (nuevo || dt))) return; peina.f = feElla; if (melena) { melena.avanza(gB, eV, fig.etipo, t, dt, gV, nuevo, c); if (nuevo || !peina.ya) { peina.ya = 1; gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.J); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 1, NG / 9, gl.RG_INTEGER, gl.UNSIGNED_SHORT, melena.vec); } } else gV.set(gB); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.Q); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, NG / 9, gl.RGBA, gl.FLOAT, gV); }
 function moverElla(f, i, t, pie) {
   if (f === feElla) return; feElla = f; const g = f - 1, j = Math.floor(g), u = g - j, c = (a, K) => { const p = k => ((j + k) % BU + BU) % BU * K, o = new Float32Array(K), [q, r, s, v] = [-1, 0, 1, 2].map(p); for (let k = 0; k < K; k++) { const A = a[q + k], B = a[r + k], C = a[s + k], D = a[v + k]; o[k] = B + .5 * u * (C - A + u * (2 * A - 5 * B + 4 * C - D + u * (3 * (B - C) + D - A))); } return o; };
   const A = Array.from({ length: 12 }, (_, k) => lee(fig.sitio, 12, i, t, k)); for (let k = 0; k < 3; k++) A[k * 4 + 3] -= pie[k]; suma(fig.em, fig.eb, c(fig.ec, KE), KE, eV, 6, NE, A); suma(fig.gm, fig.gb, c(fig.gc, KG), KG, gB, 4, NG, A);
@@ -220,7 +220,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   const az = l('az') * Math.PI / 180, el = l('el') * Math.PI / 180, Ls = [Math.sin(az) * Math.cos(el), Math.cos(az) * Math.cos(el), Math.sin(el)], hor = l('hor'), cen = l('cen'), aura = l('aura'), pie = [0, 1, 2].map(k => lee(gui.pie, 3, i, t, k)), ra = lee(gui.aire, 2, i, t, 1), rec = lee(gui.aire, 2, i, t, 0), av = aire ? (aire.av ??= rec, aire.av += 6.5 * ra * aire.dt) : rec + 6.5 * ra * vivo, fA = aire ? aire.f : f + vivo * 24, tA = fA / 24;
   const fijas = gui.m['cor_' + cam], nc = fijas.length + 1, cr = []; for (let k = 0; k < nc; k++) { const d = lee(gui['cor_' + cam], nc, i, t, k); if (d > 1e-5) cr.push([...(fijas[k] || [pie[0] + .6, pie[1] + 4.6, pie[2] + 2, 5.5, 2, 2.4]), d]); } cr.sort((a, b) => b[6] - a[6]).splice(4); const nC = cr.length; while (cr.length < 4) cr.push([0, 0, 0, 1, 1, 1, 0]);
   const pr = p => { const e = p.map((x, k) => x - c[k]), z = pto(e, fw); return [.5 + pto(e, rt) / z / tx / 2, .5 + pto(e, up) / z / ty / 2, z]; }, p0 = pr([pie[0], pie[1], pie[2] + .05]), p1 = pr([pie[0], pie[1], pie[2] + 1.62]);
-  Object.assign(U, T, { VP, cC: c, cF: fw, cR: rt, cU: up, cT: [tx, ty], L: Ls, sol: l('sol'), amb: .55 * hor + .45 * cen + .05 * aura, G0_: [l('niebla'), l('mar'), pie[2] + l('nivel'), l('bancos')], G1_: [l('ventisca'), av, tA, ra], zPie: pie[2], corC: cr.flatMap(x => x.slice(0, 3)), corR: cr.flatMap(x => x.slice(3, 6)), corD: cr.map(x => x[6]), nC,
+  Object.assign(U, T, { fija: !melena ? 1 : MEL === 'a' ? 0 : .25, VP, cC: c, cF: fw, cR: rt, cU: up, cT: [tx, ty], L: Ls, sol: l('sol'), amb: .55 * hor + .45 * cen + .05 * aura, G0_: [l('niebla'), l('mar'), pie[2] + l('nivel'), l('bancos')], G1_: [l('ventisca'), av, tA, ra], zPie: pie[2], corC: cr.flatMap(x => x.slice(0, 3)), corR: cr.flatMap(x => x.slice(3, 6)), corD: cr.map(x => x[6]), nC,
     V: R.V, B: R.B, D: R.D, dT: [1 / R.D.w, 1 / R.D.h], px: [1 / W, 1 / H], pant: [W, H], hor, cen, aura, disco: l('disco'), nub: l('nubes'), pie, tv: tA, vt: vivo, viva, fA, res: l('resplandor'), ella: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[1] - p0[1], W / H], sil: l('silueta'), ni: l('nieve') });
   moverElla(f, i, t, pie); peina(tA, aire ? aire.dt : 0, !aire); sombras(f, i, t, cam, Ls, pie, l('tam'), C);
   // bestias de este tramo: huesos y sitio
