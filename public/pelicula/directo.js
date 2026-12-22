@@ -1,6 +1,7 @@
 import * as SH from './sombras.js';
 import { LOGO } from './logo.js';
 import { aVideo, guarda } from './entrada.js';
+import { creaMelena } from './melena.js';
 const { NL, NLUZ } = SH, $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t;
 const cv = $('#peli'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('f') });
@@ -161,15 +162,17 @@ function suma(m, b, c, K, o, paso, n, A) {                // media + componentes
   for (let j = 0, q = 0; j < K; j++) { const w = c[j]; for (let i = 0; i < n * 3; i++) s[i] += b[q++] * w; }
   for (let i = 0, d = 0; i < n; i++, d += paso) { const x = s[i], y = s[n + i], z = s[2 * n + i]; o[d] = A[0] * x + A[1] * y + A[2] * z + A[3]; o[d + 1] = A[4] * x + A[5] * y + A[6] * z + A[7]; o[d + 2] = A[8] * x + A[9] * y + A[10] * z + A[11]; }
 }
+const gB = new Float32Array(NG * 4), melena = creaMelena(NG / 9, Q.get('melena') === 'b' ? 'b' : 'a');
 let feElla = -1, enc_ = null;
+function peina(t, dt, nuevo) { const c = peina.f !== feElla; if (!c && !nuevo && !dt) return; peina.f = feElla; melena.avanza(gB, eV, fig.etipo, t, dt, gV, nuevo, c); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.Q); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, NG / 9, gl.RGBA, gl.FLOAT, gV); }
 function moverElla(f, i, t, pie) {
   if (f === feElla) return; feElla = f; const g = f - 1, j = Math.floor(g), u = g - j, c = (a, K) => { const p = k => ((j + k) % BU + BU) % BU * K, o = new Float32Array(K), [q, r, s, v] = [-1, 0, 1, 2].map(p); for (let k = 0; k < K; k++) { const A = a[q + k], B = a[r + k], C = a[s + k], D = a[v + k]; o[k] = B + .5 * u * (C - A + u * (2 * A - 5 * B + 4 * C - D + u * (3 * (B - C) + D - A))); } return o; };
-  const A = Array.from({ length: 12 }, (_, k) => lee(fig.sitio, 12, i, t, k)); for (let k = 0; k < 3; k++) A[k * 4 + 3] -= pie[k]; suma(fig.em, fig.eb, c(fig.ec, KE), KE, eV, 6, NE, A); suma(fig.gm, fig.gb, c(fig.gc, KG), KG, gV, 4, NG, A);
+  const A = Array.from({ length: 12 }, (_, k) => lee(fig.sitio, 12, i, t, k)); for (let k = 0; k < 3; k++) A[k * 4 + 3] -= pie[k]; suma(fig.em, fig.eb, c(fig.ec, KE), KE, eV, 6, NE, A); suma(fig.gm, fig.gb, c(fig.gc, KG), KG, gB, 4, NG, A);
   const I = fig.et; for (let k = 0; k < NE; k++) eV[k * 6 + 3] = eV[k * 6 + 4] = eV[k * 6 + 5] = 0;
   for (let k = 0; k < I.length; k += 3) { const a = I[k] * 6, b = I[k + 1] * 6, d = I[k + 2] * 6, x = eV[b] - eV[a], y = eV[b + 1] - eV[a + 1], z = eV[b + 2] - eV[a + 2], u = eV[d] - eV[a], v = eV[d + 1] - eV[a + 1], w = eV[d + 2] - eV[a + 2], p = y * w - z * v, q = z * u - x * w, r = x * v - y * u; for (const e of [a, b, d]) { eV[e + 3] += p; eV[e + 4] += q; eV[e + 5] += r; } }
   for (let k = 0; k < NE; k++) { const a = k * 6; eT[k * 4] = eV[a]; eT[k * 4 + 1] = eV[a + 1]; eT[k * 4 + 2] = eV[a + 2]; }
   gl.bindBuffer(gl.ARRAY_BUFFER, M.ella.b[0]); gl.bufferSubData(gl.ARRAY_BUFFER, 0, eV); gl.activeTexture(gl.TEXTURE0);
-  gl.bindTexture(gl.TEXTURE_2D, T.Q); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 9, NG / 9, gl.RGBA, gl.FLOAT, gV); gl.bindTexture(gl.TEXTURE_2D, T.E); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, eT.length / 512, gl.RGBA, gl.FLOAT, eT);
+  gl.bindTexture(gl.TEXTURE_2D, T.E); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, 128, eT.length / 512, gl.RGBA, gl.FLOAT, eT);
 }
 
 // ------------------------------------------------------------------ lienzos, según pantalla y calidad
@@ -219,7 +222,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   const pr = p => { const e = p.map((x, k) => x - c[k]), z = pto(e, fw); return [.5 + pto(e, rt) / z / tx / 2, .5 + pto(e, up) / z / ty / 2, z]; }, p0 = pr([pie[0], pie[1], pie[2] + .05]), p1 = pr([pie[0], pie[1], pie[2] + 1.62]);
   Object.assign(U, T, { VP, cC: c, cF: fw, cR: rt, cU: up, cT: [tx, ty], L: Ls, sol: l('sol'), amb: .55 * hor + .45 * cen + .05 * aura, G0_: [l('niebla'), l('mar'), pie[2] + l('nivel'), l('bancos')], G1_: [l('ventisca'), av, tA, ra], zPie: pie[2], corC: cr.flatMap(x => x.slice(0, 3)), corR: cr.flatMap(x => x.slice(3, 6)), corD: cr.map(x => x[6]), nC,
     V: R.V, B: R.B, D: R.D, dT: [1 / R.D.w, 1 / R.D.h], px: [1 / W, 1 / H], pant: [W, H], hor, cen, aura, disco: l('disco'), nub: l('nubes'), pie, tv: tA, vt: vivo, viva, fA, res: l('resplandor'), ella: [(p0[0] + p1[0]) / 2, (p0[1] + p1[1]) / 2, p1[1] - p0[1], W / H], sil: l('silueta'), ni: l('nieve') });
-  moverElla(f, i, t, pie); sombras(f, i, t, cam, Ls, pie, l('tam'), C);
+  moverElla(f, i, t, pie); peina(tA, aire ? aire.dt : 0, !aire); sombras(f, i, t, cam, Ls, pie, l('tam'), C);
   // bestias de este tramo: huesos y sitio
   const van = []; for (const n in BES) { const o = trozos[n]?.o; if (!o || f < BES[n][0] || f > BES[n][1]) continue; const d = o.d, { tramo: [a, b], paso: ps } = o.m, r = lim(f - a, 0, b - a) / ps, j = Math.floor(r), u = r - j, h = o.nh * 12, hb = new Float32Array(h), Ab = new Float32Array(16); Ab[15] = 1; for (let k = 0; k < h; k++) hb[k] = mez(o.bL[j * h + k], o.bL[Math.min((j + 1) * h, o.bL.length - h) + k], u);
     const bA = cam === 'V' && d.bA_V || d.bA, g = bA.length > 12 ? lim(f - a, 0, b - a) : 0, y = Math.floor(g); for (let e = 0; e < 3; e++) for (let k = 0; k < 4; k++) Ab[k * 4 + e] = mez(bA[y * 12 + e * 4 + k], bA[Math.min(y * 12 + 12, bA.length - 12) + e * 4 + k], g - y);
@@ -228,8 +231,8 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   // aire
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
   R.fV.forEach((m, k) => todo(P.luz, m, { capa: k * 4 }));
-  const an_ = R.an, salto = !an_ || Math.abs(an_.f - f) > 12, vueltas = salto ? ARRANQUE : 1, yo = { f, pC: c, pF: fw, pR: rt, pU: up, pT: [tx, ty] };
-  for (let v = 0; v < vueltas; v++) { const e = salto ? { nuevo: 1 / (v + 1), ...yo } : { nuevo: lim(.16 + Math.abs(an_.f - f) * .2, 0, .5), ...an_ }; paso++; [R.A, R.A2, R.fA, R.fA2] = [R.A2, R.A, R.fA2, R.fA]; R.fA.forEach((m, k) => todo(P.celdas, m, { capa: k * 4, A: R.A2, toca: salto || (k + paso & 1) ? 1 : 0, az3: [halton(paso, 2), halton(paso, 3), halton(paso, 5)], cel: [1 / R.A.w, 1 / R.A.h], ...e })); } R.an = yo;
+  const an_ = R.an, va = an_ ? Math.abs(an_.f - f) : 99, salto = va > 12, vueltas = salto ? an_?.salto && aire ? 2 : ARRANQUE : 1, yo = { salto, f, pC: c, pF: fw, pR: rt, pU: up, pT: [tx, ty] };
+  for (let v = 0; v < vueltas; v++) { const e = salto ? { nuevo: 1 / (v + 1), ...yo } : { nuevo: lim(.16 + va * .2, 0, .85), ...an_ }; paso++; [R.A, R.A2, R.fA, R.fA2] = [R.A2, R.A, R.fA2, R.fA]; R.fA.forEach((m, k) => todo(P.celdas, m, { capa: k * 4, A: R.A2, toca: salto || va > 1 || (k + paso & 1) ? 1 : 0, az3: [halton(paso, 2), halton(paso, 3), halton(paso, 5)], cel: [1 / R.A.w, 1 / R.A.h], ...e })); } R.an = yo;
   R.fB.forEach((m, k) => todo(P.suma, m, { capa: k * 4, A: R.A }));
   gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.LEQUAL); gl.bindFramebuffer(gl.FRAMEBUFFER, R.fZ); gl.viewport(0, 0, R.Z.w, R.Z.h); gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
   const tl = { lo: ter.m.lo, hi: ter.m.hi, oC: ter.m.C }, ts = { lo: ter.m.los, hi: ter.m.his, oC: ter.m.C }; usa(P.fondoBajo, tl); pintaLadera(c, fw); usa(P.fondoBajo, ts); pinta(M.sierra); for (const { n, o, com } of van) if (n !== 'bisonte') { usa(P.pielBajo, { ...com, lo: o.m.piel[0], hi: o.m.piel[1] }); pinta(o.piel); pintaPelo(P.peloBajo, n, o, com, C, 1, { pant: [R.Z.w, R.Z.h] }); } gl.disable(gl.DEPTH_TEST);
@@ -267,7 +270,7 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
 // ------------------------------------------------------------------ página
 const casa = $('.casa'), nombre = $('#nombre'), legal = $('#legal'), els = [...document.querySelectorAll('.bestia')], medir = $('#medir'); casa.innerHTML = `<svg viewBox="6 8 176 74" aria-hidden="true">${LOGO.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
 const memoria = () => Object.values(MEM).reduce((a, b) => a + b, 0);
-function cifras() { return { triangulos: Math.round(triang), dibujos, lienzo: `${R.w}×${R.h}`, suavizado: R.ms, bruma: `${R.A.w}×${R.A.h}×${NL} celdas, 2 pasos cada una; luz ${R.V.w}×${R.V.h}×${NLUZ}`, ventisca: `${R.D.w}×${R.D.h}, hasta ${NIVELES[nivel].pasos} pasos`, puntos: NIVELES[nivel].motas * 3, copos: 7500, memoriaMB: +(memoria() / 1e6).toFixed(1), bajadoMB: +(bajado / 1e6).toFixed(2), nivel }; }
+function cifras() { return { triangulos: Math.round(triang), dibujos, lienzo: `${R.w}×${R.h}`, suavizado: R.ms, bruma: `${R.A.w}×${R.A.h}×${NL} celdas, 2 pasos cada una; luz ${R.V.w}×${R.V.h}×${NLUZ}`, ventisca: `${R.D.w}×${R.D.h}, hasta ${NIVELES[nivel].pasos} pasos`, puntos: NIVELES[nivel].motas * 3, copos: COPOS ? 7500 : 0, memoriaMB: +(memoria() / 1e6).toFixed(1), bajadoMB: +(bajado / 1e6).toFixed(2), nivel }; }
 if (Q.has('f')) {                                        // un fotograma exacto, para comparar: ?f=330[&w=1280&h=720]
   const W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720); document.body.classList.add('prueba'); cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const c_ = W / H < .8 ? 'V' : 'H';
   window.pide = async (f, vivo = 0, viva = 0) => { await Promise.all(tramo(f, c_, true)); const t = performance.now(); U.vq = viva; dibuja(f, vivo, W, H, viva); gl.finish(); return { ms: performance.now() - t, err: gl.getError(), ...cifras() }; }; window.cambia = n => nivel = n; window.listo = JSON.stringify(await window.pide(+Q.get('f'), +(Q.get('vivo') || 0), +(Q.get('viva') || 0)));
