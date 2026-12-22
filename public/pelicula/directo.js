@@ -1,7 +1,7 @@
-import * as SH from './sombras.js';
-import { LOGO } from './logo.js';
-import { aVideo, guarda } from './entrada.js';
-import { creaMelena } from './melena.js';
+import * as SH from './sombras.js?v=7b1cce02';
+import * as CA from './carga.js?v=73b405ee';
+import { aVideo } from './respaldo.js?v=028777a8';
+import { creaMelena } from './melena.js?v=b23af5bf';
 const { NL, NLUZ } = SH, $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), mez = (a, b, t) => a + (b - a) * t;
 const cv = $('#peli'), gl = cv.getContext('webgl2', { antialias: false, alpha: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: Q.has('f') });
@@ -11,9 +11,8 @@ const MOVIL = Math.min(screen.width, screen.height) < 600;
 
 // ------------------------------------------------------------------ datos
 const TIPO = { f4: Float32Array, u1: Uint8Array, i1: Int8Array, u2: Uint16Array, i2: Int16Array, i4: Int32Array, u4: Uint32Array };
-let bajado = 0;
 async function trae(n) {
-  const r = await fetch(`escena/${n}.bin`); if (!r.ok) throw Error(n); let b = await r.arrayBuffer(); bajado += b.byteLength;
+  let b = await CA.trae(n);
   if (new Uint8Array(b, 0, 2)[0] === 0x1f) b = await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();   // hay servidores que ya lo dan abierto
   const l = new DataView(b).getUint32(4, true), c = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 8, l))), o = { m: c.m };
   for (const k in c.d) { const [t, f, p] = c.d[k]; o[k] = new TIPO[t](b, 8 + l + p, f.reduce((a, x) => a * x, 1)); } return o;
@@ -83,24 +82,26 @@ let nivel = +(Q.get('calidad') ?? (MOVIL ? 1 : 2)); const FIJA = Q.has('calidad'
 // ------------------------------------------------------------------ montaje
 const P = {}; for (const n in SH) if (Array.isArray(SH[n])) P[n] = programa(SH[n], n);
 gl.flush();
-const [ter, air, fig, gui] = await Promise.all(['terreno', 'aire', 'ella', 'guion'].map(async n => { for (let k = 0; ; k++) try { return await trae(n); } catch (e) { if (k > 4) throw e; await new Promise(s => setTimeout(s, 400 * 2 ** k)); } }));
-for (const n in P) lista(P[n]);
+const datos = ['terreno', 'aire', 'ella', 'guion'].map(trae), KH = gl.getExtension('KHR_parallel_shader_compile'), { respira } = CA; datos.forEach(p => p.catch(() => {}));
+{ let q = Object.keys(P), n = q.length; while (q.length) { q = q.filter(k => { if (KH && !gl.getProgramParameter(P[k], KH.COMPLETION_STATUS_KHR)) return true; if (KH) lista(P[k]); return false; }).concat(KH ? [] : (lista(P[q[0]]), q.slice(1))); CA.avisa('prog', 1 - q.length / n); await respira(); } }
+const [ter, air, fig, gui] = await Promise.all(datos);
 const T = {};
 { // ruido de la bruma: 128 rebanadas en un mosaico
   const px = pixeles(await imagen(air.ruido)), v = new Uint8Array(128 ** 3); for (let k = 0; k < 128; k++) { const oy = (k >> 4) * 128, ox = (k & 15) * 128; for (let i = 0; i < 128; i++) for (let j = 0; j < 128; j++) v[k * 16384 + j * 128 + i] = px[((oy + i) * 2048 + ox + j) * 4]; }
-  T.N = textura('ruido', 'R8', 128, 128, 128, v, { borde: gl.REPEAT });
+  await respira(); T.N = textura('ruido', 'R8', 128, 128, 128, v, { borde: gl.REPEAT });
   const rel = (d, w) => { const o = new Float32Array(d.length), [a, b] = air.m.z; for (let i = 0; i < d.length; i += w) for (let j = 0, s = 0; j < w; j++) { s = (s + d[i + j]) & 65535; o[i + j] = a + s / 65535 * (b - a); } return o; };
   const f = air.m.fino, g = air.m.grueso; T.hF = textura('relieve', 'R16F', f[3], f[4], 0, rel(air.fino, f[3])); T.hG = textura('relieve lejos', 'R16F', g[3], g[4], 0, rel(air.grueso, g[3])); U.rF = [f[0], f[1], 1 / f[2], 1 / f[3]]; if (f[3] !== f[4]) throw Error('relieve fino no cuadrado'); U.rG = [g[0], g[1], 1 / g[2], 1 / g[3]];
-  const p = pixeles(await imagen(air.pen)); T.pF = textura('penachos', 'R8', f[3], f[4], 0, new Uint8Array(f[3] * f[4]).map((_, i) => p[i * 4]));
-  const a = new Uint8Array(4096); { // ruido azul de 64x64
+  await respira(); const p = pixeles(await imagen(air.pen)); T.pF = textura('penachos', 'R8', f[3], f[4], 0, new Uint8Array(f[3] * f[4]).map((_, i) => p[i * 4]));
+  await respira(); const a = new Uint8Array(4096); { // ruido azul de 64x64
     let s = 1; const rn = () => (s = (s * 16807) % 2147483647) / 2147483647; let v = Float32Array.from({ length: 4096 }, rn); const K = []; for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) K.push([x, y, Math.exp(-(x * x + y * y) / 3.9)]); const S = K.reduce((q, k) => q + k[2], 0);
     for (let r = 0; r < 10; r++) { const b = v.map((q, i) => q - .9 * K.reduce((z, [x, y, w]) => z + w * v[((i >> 6) + y & 63) * 64 + ((i & 63) + x & 63)], 0) / S), o = [...b.keys()].sort((x, y) => b[x] - b[y]); v = new Float32Array(4096); o.forEach((i, k) => v[i] = k / 4096); } v.forEach((q, i) => a[i] = q * 255.99); }
   T.AZ = textura('azul', 'R8', 64, 64, 0, a, { filtro: gl.NEAREST });
-  const h = SH.ruidoMotas, L = 96; T.RM = textura('ruido del enjambre', 'RGBA8', L, L, L, null); const m = marcos(), des = s => { const F = x => { const f = new Float32Array([x]), u = new Uint32Array(f.buffer); return u[0]; }, rot = (x, k) => (x << k | x >>> 32 - k) >>> 0; return [0, 1, 2].map(i => { let a, b, c; a = b = c = (0xdeadbeef + (2 << 2) + 13) >>> 0; b = (b + F(i)) >>> 0; a = (a + F(s)) >>> 0; const X = (p, q, k) => ((p ^ q) - rot(q, k)) >>> 0; c = X(c, b, 14); a = X(a, c, 11); b = X(b, a, 25); c = X(c, b, 16); a = X(a, c, 4); b = X(b, a, 14); c = X(c, b, 24); return 100 + c / 4294967295 * 100; }); };
+  await respira(); const h = SH.ruidoMotas, L = 96; T.RM = textura('ruido del enjambre', 'RGBA8', L, L, L, null); const m = marcos(), des = s => { const F = x => { const f = new Float32Array([x]), u = new Uint32Array(f.buffer); return u[0]; }, rot = (x, k) => (x << k | x >>> 32 - k) >>> 0; return [0, 1, 2].map(i => { let a, b, c; a = b = c = (0xdeadbeef + (2 << 2) + 13) >>> 0; b = (b + F(i)) >>> 0; a = (a + F(s)) >>> 0; const X = (p, q, k) => ((p ^ q) - rot(q, k)) >>> 0; c = X(c, b, 14); a = X(a, c, 11); b = X(b, a, 25); c = X(c, b, 16); a = X(a, c, 4); b = X(b, a, 14); c = X(c, b, 24); return 100 + c / 4294967295 * 100; }); };
   gl.bindFramebuffer(gl.FRAMEBUFFER, m); for (let k = 0; k < L; k++) { gl.framebufferTextureLayer(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, T.RM, 0, k); m.w = m.h = L; todo(P.ruidoMotas, m, { capa: k, lado: L, d1: des(3), d2: des(4) }); }
 }
 const f32 = (a, n, m) => { const o = new Float32Array(n); for (let i = 0; i < n; i++) o[i] = a[i] / m; return o; };
 const junta = (a, n) => { const m = a.length / n, o = new Uint16Array(a.length); for (let i = 0; i < m; i++) for (let k = 0; k < n; k++) o[i * n + k] = a[k * m + i]; return o; }, indices = a => { const o = new Uint32Array(a.length); for (let i = 0, s = 0; i < a.length; i++) o[i] = s += a[i]; return o; };
+await respira();
 const M = {
   ladera: malla('ladera', [[junta(ter.v, 4), 4, gl.UNSIGNED_SHORT, true]], indices(ter.t)), sierra: malla('sierra', [[junta(ter.vs, 4), 4, gl.UNSIGNED_SHORT, true]], indices(ter.ts)),
   copos: malla('copos', [[gui.copos, 4, gl.UNSIGNED_SHORT, true, 20, 0, 1], [gui.copos, 4, gl.UNSIGNED_SHORT, true, 20, 8, 1], [gui.copos, 2, gl.UNSIGNED_SHORT, true, 20, 16, 1]]),
@@ -110,8 +111,9 @@ function pintaLadera(c, fw) {                            // solo los bloques que
   const { bloques: b, cajas: q } = ter.m; gl.bindVertexArray(M.ladera); let a = -1; const si = k => { const x = q[k]; return Math.max(...[0, 1, 2, 3, 4, 5, 6, 7].map(e => (x[e & 1 ? 3 : 0] - c[0]) * fw[0] + (x[e & 2 ? 4 : 1] - c[1]) * fw[1] + (x[e & 4 ? 5 : 2] - c[2]) * fw[2])) > 0; };
   for (let k = 0; k <= q.length; k++) { const ve = k < q.length && si(k); if (ve && a < 0) a = k; else if (!ve && a >= 0) { gl.drawElements(gl.TRIANGLES, b[k] - b[a], gl.UNSIGNED_INT, b[a] * 4); dibujos++; triang += (b[k] - b[a]) / 3; a = -1; } }
 }
-// ---- lo que se carga por tramos: la luz de la nieve y las bestias. Lo que queda lejos se suelta de la gráfica
-const CLS = gui.m.nieve, trozos = {}, borra = t => { gl.deleteTexture(t); }, sueltaMalla = v => { v.b.forEach(b => gl.deleteBuffer(b)); v.ib && gl.deleteBuffer(v.ib); gl.deleteVertexArray(v); };
+await respira();
+// ---- la luz de la nieve y las bestias. Lo de esta cámara se queda en la gráfica; lo de la otra se suelta
+const { FIN } = CA, CLS = Q.has('f') ? gui.m.nieve : Object.fromEntries(['H', 'V'].map(c => [c, CA.claves(c).map(n => +n.slice(8))])), trozos = {}, borra = t => { gl.deleteTexture(t); }, sueltaMalla = v => { v.b.forEach(b => gl.deleteBuffer(b)); v.ib && gl.deleteBuffer(v.ib); gl.deleteVertexArray(v); };
 const gris = (n, im) => { const t = textura(n, 'R8', im.width, im.height, 0, im, { niveles: Math.log2(im.width) | 0 }); gl.generateMipmap(gl.TEXTURE_2D); if (ANI) gl.texParameteri(gl.TEXTURE_2D, ANI.TEXTURE_MAX_ANISOTROPY_EXT, 8); return t; };
 const nada = textura('nada', 'R8', 1, 1, 0, new Uint8Array(1));
 async function ponNieve(d, n) {
@@ -143,9 +145,9 @@ const sube = t => t.o || !t.baja ? 0 : t.sube ||= t.baja.then(async () => { if (
 const nomNieve = (c, k) => `nieve_${c}_${String(k).padStart(3, '0')}`;
 function tramo(f, cam, todo_) { const CL = CLS[cam];                          // qué hace falta en f; devuelve las promesas de lo imprescindible
   let i = 0; while (i < CL.length - 2 && CL[i + 1] <= f) i++; const ya = [];
-  for (let k = 0; k < CL.length; k++) { const n = nomNieve(cam, CL[k]); if (k === i || k === i + 1) { const t = trozo(n, ponNieve); ya.push(sube(t)); t.usa = 1; } else if (k === i - 1 || k === i + 2) { if (!todo_) sube(trozo(n, ponNieve)); } else if (trozos[n]?.o) { trozos[n].o.suelta(); trozos[n].o = null; } }
+  for (let k = 0; k < CL.length; k++) { const n = nomNieve(cam, CL[k]); if (k === i || k === i + 1) { const t = trozo(n, ponNieve); ya.push(sube(t)); t.usa = 1; } else if (k === i - 1 || k === i + 2) { if (!todo_) sube(trozo(n, ponNieve)); } }
   const otra = cam === 'H' ? 'V' : 'H'; for (const k of CLS[otra]) { const t = trozos[nomNieve(otra, k)]; if (t?.o) { t.o.suelta(); t.o = null; } }
-  for (const n in BES) { const [a, b] = BES[n]; if (f >= a && f <= b) ya.push(sube(trozo(n, ponBestia))); else if (f > a - 110 && f < b + 60) { if (!todo_) sube(trozo(n, ponBestia)); } else if (trozos[n]?.o) { trozos[n].o.suelta(); trozos[n].o = null; } }
+  for (const n in BES) { const [a, b] = BES[n]; if (f >= a && f <= b) ya.push(sube(trozo(n, ponBestia))); else if (f > a - 110 && f < b + 60) { if (!todo_) sube(trozo(n, ponBestia)); } }
   return ya;
 }
 function adelanta(f, cam) { const CL = CLS[cam];                              // y el resto se va bajando en orden, de uno en uno
@@ -206,6 +208,7 @@ const lee = (a, K, i, t, o = 0) => mez(a[i * K + o], a[Math.min(i + 1, FN) * K +
 const TX = { H: 16 / 9, V: 9 / 19.5 }, norma = v => { const l = Math.hypot(...v); return v.map(x => x / l); }, pto = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
 const COPOS = Q.has('copos');                            // la nieve suelta por delante, solo si se pide
 let paso = 0; const ARRANQUE = +(Q.get('arranque') || (Q.has('f') ? 16 : 4)), halton = (i, b) => { let f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = i / b | 0; } return r; };
+let nace = 1;                                            // la apertura: 0 negro, 1 la luz de la película
 let aire = null;                                         // en la página el aire lleva su propio reloj: ni corre con el scroll ni vuelve atrás
 function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de la película; vivo: segundos de más que lleva corriendo el aire
   cam ||= W / H < .8 ? 'V' : 'H'; const C = NIVELES[nivel], CL = CLS[cam]; f = lim(f, F0, F1);
@@ -256,37 +259,37 @@ function dibuja(f, vivo, W, H, viva = 1, cam) {                // f: instante de
   for (const { n, o } of van) { const d = o.d, K = o.m.ojos, [a, b] = o.m.tramo, r = lim(f - a, 0, b - a - .001), j = Math.floor(r), u = r - j; if (!K) continue;
     const oj = cam === 'V' && d.ojo_en_V || d.ojo; for (let e = 0; e < K; e++) { const p = pr([0, 1, 2].map(k => mez(oj[(j * K + e) * 3 + k], oj[((j + 1) * K + e) * 3 + k], u))), [ra_, vi, du, dv] = [0, 1, 2, 3].map(k => mez(d['ojo_' + cam][(j * K + e) * 4 + k], d['ojo_' + cam][((j + 1) * K + e) * 4 + k], u)), aj = TX[cam] < as ? as / TX[cam] : 1; p[0] += du * TX[cam] * 12 / q[12] / tx; p[1] -= dv * 12 / q[12] / ty; if (!foco || vi > foco.vi) foco = { n, p, vi };
       if (n === 'bisonte') { const as_ = [[302, 344], [372, 404]].reduce((m, [u, v]) => Math.max(m, lim((f - u + 9) / 12, 0, 1) * lim((v - f + 9) / 16, 0, 1)), 0), g = as_ * as_ * (3 - 2 * as_); if (g * vi > .01) { gl.disable(gl.DEPTH_TEST); usa(P.ojo, { s: [p[0] * 2 - 1, p[1] * 2 - 1, (cam === 'V' ? .0023 : .003) * H * aj, 0], f: [g * vi, .4] }); repite(null, gl.TRIANGLE_STRIP, 4, 1); } }
-      else if (n === 'cancerbero' && vi > .01) { oz.push(p[0] * W, p[1] * H, Math.max(ra_ * .55, .0018) * H * aj, vi); dz.push(p[2]); } } }
+      else if (n === 'cancerbero' && vi > .01) { const h = e >> 1, r = (tA / (6.1 + h * 1.7) + h * .37) % 1 * (6.1 + h * 1.7), vv = aire ? (.9 + .1 * Math.sin(tA * 1.1 + h * 2.1)) * (r < .26 ? 1 - Math.sin(r / .26 * Math.PI) ** 2 : 1) : 1; oz.push(p[0] * W, p[1] * H, Math.max(ra_ * .55, .0018) * H * aj, vi * vv); dz.push(p[2]); } } }
   const nO = dz.length; while (oz.length < 24) oz.push(0); while (dz.length < 6) dz.push(1);
   gl.disable(gl.BLEND); gl.disable(gl.DEPTH_TEST); gl.depthMask(true);
   gl.bindFramebuffer(gl.READ_FRAMEBUFFER, R.fS); gl.bindFramebuffer(gl.DRAW_FRAMEBUFFER, R.fX); gl.blitFramebuffer(0, 0, W, H, 0, 0, W, H, gl.COLOR_BUFFER_BIT, gl.NEAREST); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, R.X); gl.generateMipmap(gl.TEXTURE_2D);
   // revelado
-  const ex = l('exp'), des = (o, d, sg) => { const u = 1 / R[d].w, v = 1 / R[d].h; todo(P.difumina, R['f' + d + 't'], { X: R[o], d: [u, 0], sg }); todo(P.difumina, R['f' + d], { X: R[d + 't'], d: [0, v], sg }); };
+  const nk = nace * nace * (3 - 2 * nace), ex = l('exp') * (nace < 1 ? Math.sqrt(nk) * 2 ** (-5.5 * (1 - nk)) : 1), des = (o, d, sg) => { const u = 1 / R[d].w, v = 1 / R[d].h; todo(P.difumina, R['f' + d + 't'], { X: R[o], d: [u, 0], sg }); todo(P.difumina, R['f' + d], { X: R[d + 't'], d: [0, v], sg }); };
   todo(P.baja, R.fb1t, { X: R.X, niv: Math.log2(H / 180), ex }); { const v = [1 / R.b1.w, 1 / R.b1.h]; todo(P.difumina, R.fb1, { X: R.b1t, d: [v[0], 0], sg: .8 }); todo(P.difumina, R.fb1t, { X: R.b1, d: [0, v[1]], sg: .8 }); } des('b1t', 'b2', 1.7); des('b2', 'b3', 1.8); des('b2', 'b4', 3.4);
-  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); usa(P.revela, { X: R.X, b1: R.b1t, b2: R.b2, b3: R.b3, b4: R.b4, ex, oz, dz, nO, suave: C.suave, gr: Q.has('f') ? 0 : .016, fg: Q.has('f') ? 0 : (fA * 1 | 0) % 97 }); gl.bindVertexArray(vacio); gl.drawArrays(gl.TRIANGLES, 0, 3); dibujos++;
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); usa(P.revela, { X: R.X, b1: R.b1t, b2: R.b2, b3: R.b3, b4: R.b4, ex, oz, dz, nO, suave: C.suave, gr: Q.has('f') ? 0 : .016 * nk, fg: Q.has('f') ? 0 : (fA * 1 | 0) % 97 }); gl.bindVertexArray(vacio); gl.drawArrays(gl.TRIANGLES, 0, 3); dibujos++;
   U.foco = foco; return true;
 }
 
 // ------------------------------------------------------------------ página
-const casa = $('.casa'), nombre = $('#nombre'), legal = $('#legal'), els = [...document.querySelectorAll('.bestia')], medir = $('#medir'); casa.innerHTML = `<svg viewBox="6 8 176 74" aria-hidden="true">${LOGO.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
+const casa = $('.casa'), nombre = $('#nombre'), legal = $('#legal'), els = [...document.querySelectorAll('.bestia')], medir = $('#medir');
 const memoria = () => Object.values(MEM).reduce((a, b) => a + b, 0);
-function cifras() { return { triangulos: Math.round(triang), dibujos, lienzo: `${R.w}×${R.h}`, suavizado: R.ms, bruma: `${R.A.w}×${R.A.h}×${NL} celdas, 2 pasos cada una; luz ${R.V.w}×${R.V.h}×${NLUZ}`, ventisca: `${R.D.w}×${R.D.h}, hasta ${NIVELES[nivel].pasos} pasos`, puntos: NIVELES[nivel].motas * 3, copos: COPOS ? 7500 : 0, memoriaMB: +(memoria() / 1e6).toFixed(1), bajadoMB: +(bajado / 1e6).toFixed(2), nivel }; }
+function cifras() { return { triangulos: Math.round(triang), dibujos, lienzo: `${R.w}×${R.h}`, suavizado: R.ms, bruma: `${R.A.w}×${R.A.h}×${NL} celdas, 2 pasos cada una; luz ${R.V.w}×${R.V.h}×${NLUZ}`, ventisca: `${R.D.w}×${R.D.h}, hasta ${NIVELES[nivel].pasos} pasos`, puntos: NIVELES[nivel].motas * 3, copos: COPOS ? 7500 : 0, memoriaMB: +(memoria() / 1e6).toFixed(1), bajadoMB: +(CA.cuenta.bajado / 1e6).toFixed(2), nivel }; }
 if (Q.has('f')) {                                        // un fotograma exacto, para comparar: ?f=330[&w=1280&h=720]
   const W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720); document.body.classList.add('prueba'); cv.width = W; cv.height = H; cv.style.width = W + 'px'; cv.style.height = H + 'px'; const c_ = W / H < .8 ? 'V' : 'H';
   window.pide = async (f, vivo = 0, viva = 0) => { await Promise.all(tramo(f, c_, true)); const t = performance.now(); U.vq = viva; dibuja(f, vivo, W, H, viva); gl.finish(); return { ms: performance.now() - t, err: gl.getError(), ...cifras() }; }; window.cambia = n => nivel = n; window.listo = JSON.stringify(await window.pide(+Q.get('f'), +(Q.get('vivo') || 0), +(Q.get('viva') || 0)));
 } else {
   // el tiempo de la película, como en pelicula.js: la rueda nunca la devuelve y, al soltar, ella termina el paso
-  const calma = matchMedia('(prefers-reduced-motion: reduce)'), PG = gui.m.pagina, N = 960, INI = 24, ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
+  const calma = matchMedia('(prefers-reduced-motion: reduce)'), PG = gui.m.pagina, N = 960, { INI, deSitio, alSitio: sitio } = CA, ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
   let f = INI, obj = INI, dir = 1, quieto = 0, yAnt = 0, resto = 0, qAnt = null, vel = 0, meta = 0, vivo = 0, antes = 0, escala = 1, med = 16, cuenta = 0, desde = 0, lento = 0, bien = 0, fatal = 0, lat = [], cam = '', caricia = 0, calmo = 0, sobre = null, parado = false, rAF = 0;
-  const maxY = () => document.documentElement.scrollHeight - cv.clientHeight, sitio = x => lim((x - INI) / (N - 1 - INI), 0, 1), quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (N - 1 - INI), elige = () => innerWidth / cv.clientHeight < .82 ? 'V' : 'H', MAXR = Math.min(devicePixelRatio || 1, 3);
-  function apoyo(x) { if (x < INI + 2 || x > N - 8) return x; const a = PG.apoyos; if (dir > 0) { for (const p of a) if (p - 1 >= x) return p - 1; return x; } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x; }
+  const maxY = () => document.documentElement.scrollHeight - cv.clientHeight, quiere = () => deSitio(scrollY / Math.max(1, maxY())), elige = () => innerWidth / cv.clientHeight < .82 ? 'V' : 'H', MAXR = Math.min(devicePixelRatio || 1, 3);
+  function apoyo(x) { if (x < INI + 2 || x >= FIN) return x; const a = PG.apoyos; if (dir > 0) { if (x > 795) return FIN; for (const p of a) if (p - 1 >= x) return p - 1; return x; } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x; }
   function avanza(dt) {
     const y = scrollY; if (Math.abs(y - yAnt) > .5) { dir = Math.sign(y - yAnt); yAnt = y; quieto = 0; } else quieto += dt; const q = quiere();
-    if (calma.matches) { f = lim(Math.round(Math.round(q / 47.95) * 47.95), INI, N - 1); return; }          // sin travelling: poses quietas cada dos segundos
+    if (calma.matches) { f = lim(Math.round(Math.round(q / 47.95) * 47.95), INI, FIN); return; }          // sin travelling: poses quietas cada dos segundos
     if (qAnt === null) qAnt = q; const dq = Math.abs(q - qAnt); qAnt = q; if (dq) meta = resto = Math.sign(resto) * Math.max(0, Math.abs(resto) - dq * .5); else if (quieto > .14) { const p = apoyo(q + resto); if (Math.abs(p - q) <= 14) meta = p - q; }
-    resto += lim(meta - resto, -dt * 20, dt * 20); obj = lim(q + resto, INI, N - 1);          // el paso se termina andando, no de golpe
+    resto += lim(meta - resto, -dt * 20, dt * 20); obj = lim(q + resto, INI, FIN);          // el paso se termina andando, no de golpe
     // inercia: un muelle con amortiguación crítica, que guarda la velocidad; arranca y frena suave, y nunca se pasa ni rebota
-    const w = 7, x = f - obj, k = (vel + w * x) * dt, e = Math.exp(-w * dt); f = lim(obj + (x + k) * e, INI, N - 1); vel = (vel - w * k) * e; if (Math.abs(obj - f) < .01 && Math.abs(vel) < .2) { f = obj; vel = 0; }
+    const w = 7, x = f - obj, k = (vel + w * x) * dt, e = Math.exp(-w * dt); f = lim(obj + (x + k) * e, INI, FIN); vel = (vel - w * k) * e; if (Math.abs(obj - f) < .01 && Math.abs(vel) < .2) { f = obj; vel = 0; }
   }
   const caja = (c, n, f) => { const a = PG[c].sitio[n], k = f / PG.paso, i = lim(Math.floor(k), 0, a.length - 2), x = a[i], z = a[i + 1]; if (!x && !z) return null; if (!x || !z) return (x || z).slice(0, 4).concat(0); return x.map((v, j) => v + (z[j] - v) * lim(k - i, 0, 1)); };
   // si hay que recortar, se sigue a ella y a la bestia. Se calcula entero y se suaviza una vez
@@ -305,19 +308,20 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   // rótulos: qué bestia se ve, su enlace encima de ella, y tinta o papel según la luz que hay debajo
   let nomAct = '', oscL = null, oscN = null;
   function rotula(f) {
-    const w = cv.clientWidth, h = cv.clientHeight, as = w / h, l = PG[cam].luz, k = lim(f / 8, 0, l.length - 1.001), i = Math.floor(k), L = [0, 1].map(e => mez(l[i][e], l[i + 1][e], k - i)), osc = (v, a) => a === null ? v > .46 : a ? v > .45 : v > .52, x = osc(L[0], oscL), m = osc(L[1], oscN);
-    if (x !== oscL) casa.classList.toggle('oscuro', oscL = x); if (m !== oscN) nombre.classList.toggle('oscuro', oscN = m); const [rw, rh] = recorte(cam, as), [cx, cy] = encuadre(cam, as, f - 1); let b = null, quien = null;
+    const w = cv.clientWidth, h = cv.clientHeight, as = w / h, l = PG[cam].luz, k = lim(f / 8, 0, l.length - 1.001), i = Math.floor(k), L = [0, 1].map(e => mez(l[i][e], l[i + 1][e], k - i) * (nace < 1 ? nace ** 3 : 1)), osc = (v, a) => a === null ? v > .46 : a ? v > .45 : v > .52, x = osc(L[0], oscL), m = osc(L[1], oscN);
+    if (x !== oscL) casa.classList.toggle('oscuro', oscL = x); if (m !== oscN) { nombre.classList.toggle('oscuro', oscN = m); legal.classList.toggle('oscuro', m); } const [rw, rh] = recorte(cam, as), [cx, cy] = encuadre(cam, as, f - 1); let b = null, quien = null;
     for (const n in PG.bestias) { const c = caja(cam, n, f - 1), v = PG.bestias[n].visible; if (c && c[4] > .06 && f >= v[0] && f <= v[1]) { b = c; quien = n; } }
     for (const e of els) { const s = e.dataset.b === quien; e.classList.toggle('esta', s); if (!s) { if (document.activeElement !== e && e.style.transform) e.style.cssText = ''; continue; } const p = 6, x0 = lim((b[0] - cx) / rw * w - p, 0, w), x1 = lim((b[2] - cx) / rw * w + p, 0, w), y0 = lim((b[1] - cy) / rh * h - p, 0, h), y1 = lim((b[3] - cy) / rh * h + p, 0, h), ww = Math.max(44, x1 - x0), hh = Math.max(44, y1 - y0);
       e.style.transform = `translate(${lim((x0 + x1 - ww) / 2, 0, w - ww).toFixed(1)}px,${lim((y0 + y1 - hh) / 2, 0, h - hh).toFixed(1)}px)`; e.style.width = ww.toFixed(1) + 'px'; e.style.height = hh.toFixed(1) + 'px'; }
-    legal.classList.toggle('esta', f > N - 14); const nn = quien ? PG.bestias[quien].nombre : ''; if (nn !== nomAct) { nomAct = nn; if (nn) nombre.textContent = nn; nombre.classList.toggle('esta', !!nn); }
+    legal.classList.toggle('esta', f > FIN - 8); const nn = quien ? PG.bestias[quien].nombre : ''; if (nn !== nomAct) { nomAct = nn; if (nn) nombre.textContent = nn; nombre.classList.toggle('esta', !!nn); }
   }
-  if (scrollY > innerHeight * .2) document.body.classList.add('lejos'); let primero = null;
+  let primero = null;
+  const mide = () => { const cw = cv.clientWidth, ch = cv.clientHeight, C = NIVELES[nivel], e = Math.min(MAXR, C.alto / ch * (cw < ch ? 1.35 : 1)) * escala, W = Math.max(2, Math.round(cw * e / 8) * 8), H = Math.max(2, Math.round(ch * e / 8) * 8); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; } return [W, H]; };
   const cuadro = ah => {
-    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; (aire ||= { f }).dt = calma.matches ? 0 : dt; aire.f += aire.dt * 24; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
-    const cw = cv.clientWidth, ch = cv.clientHeight, C = NIVELES[nivel], e = Math.min(MAXR, C.alto / ch * (cw < ch ? 1.35 : 1)) * escala, W = Math.max(2, Math.round(cw * e / 8) * 8), H = Math.max(2, Math.round(ch * e / 8) * 8); if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    if (parado) return; rAF = requestAnimationFrame(cuadro); if (document.hidden || gl.isContextLost()) return; const dt = Math.min(.1, (ah - antes) / 1000 || .016); { const q = Math.min(1500, ah - antes || 16); med = mez(med, q, 1 - Math.exp(-q / 450)); } antes = ah; avanza(Math.min(.05, dt)); if (!calma.matches) vivo += dt; nace = calma.matches ? 1 : Math.min(1, nace + Math.min(.05, dt) / (CA.plan.vuelta ? .8 : 1.8)); (aire ||= { f }).dt = calma.matches ? 0 : dt; aire.f += aire.dt * 24; caricia += ((sobre ? .5 + .5 * Math.sin(vivo * 3) : 0) - caricia) * (1 - Math.exp(-dt * 4)); U.caricia = caricia; calmo += ((quieto > .25 ? 1 : 0) - calmo) * (1 - Math.exp(-dt * 1.3)); U.vq = calmo;
+    const [W, H] = mide();
     cam = elige(); const pide = tramo(f, cam); if (!cuadro.ya) { if (!primero) { primero = 1; Promise.all(pide).then(() => primero = 2); } if (primero < 2) return; } else adelanta(f, cam);
-    if (!dibuja(f, vivo, W, H, calma.matches ? 0 : 1, cam)) return; if (!cuadro.ya) { cuadro.ya = 1; document.body.classList.add('lista'); desde = ah; setTimeout(() => $('#portada')?.remove(), 1300); } rotula(f);
+    if (!dibuja(f, vivo, W, H, calma.matches ? 0 : 1, cam)) return; if (!cuadro.ya) { cuadro.ya = 1; document.body.classList.add('lista'); document.documentElement.classList.remove('sin'); desde = ah; } rotula(f);
     // calidad: si no llega, baja; si va sobrado un buen rato, sube; si ni al mínimo llega, entra el vídeo
     cuenta++; if (!FIJA && ah - desde > 2500) { if (med > 21) { lento += dt; bien = 0; } else if (med < 17.5) { bien += dt; lento = 0; } if (med > 110 && nivel > 0) { nivel = 0; escala = .7; cuadro.tope = 1; desde = ah - 1500; med = 40; lento = 0; } else if (lento > .8) { lento = 0; if (escala > .72) { escala *= .84; desde = ah - 1500; } else if (nivel > 0) { nivel--; escala = 1; desde = ah - 1200; } cuadro.tope = 1; med = 21; } else if (bien > 6 && !cuadro.tope && nivel < (MOVIL ? 2 : 4)) { bien = 0; desde = ah; nivel++; }
       if (nivel === 0 && escala < .72 && med > 42) { fatal += dt; if (fatal > 2.5) return aVideo('va lento', true); } else fatal = Math.max(0, fatal - dt); }
@@ -333,8 +337,19 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   addEventListener('keydown', ev => { if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) medir.hidden = !medir.hidden; }, S); let toques = [];
   // al girar el teléfono cambia la cámara, no el momento; y al volver de Legal se sigue donde se estaba
   let largo = maxY(); const situa = p => { largo = maxY(); scrollTo(0, p * largo); resto = 0; qAnt = quiere(); yAnt = scrollY; }; addEventListener('resize', () => { if (Math.abs(maxY() - largo) > 2) situa(sitio(obj)); }, S);
-  addEventListener('pagehide', () => { try { sessionStorage.peli = sitio(f); } catch {} }, S); try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()); } catch {}
+  addEventListener('pagehide', () => { try { sessionStorage.peli = sitio(f); } catch {} }, S);
+  // ---- antes de abrir: todo en la gráfica y unos cuadros de calentamiento con cada bestia, para que luego no haya tirones
+  {
+    const { plan } = CA, abre = CA.TOPE - performance.now(), tengo = new Set(); let cadena = Promise.resolve(), ya = false;
+    const pon1 = n => { const t = trozo(n, n.startsWith('nieve') ? ponNieve : ponBestia); return t.baja.then(() => cadena = cadena.then(async () => { if (ya || !t.d) return; await respira(); await sube(t); tengo.add(n); const L = ya1 ? plan.primero : plan.todo; CA.avisa('sube', L.filter(k => tengo.has(k)).length / L.length); })); }; let ya1 = plan.vuelta;
+    const T_ = Object.fromEntries(plan.todo.map(n => [n, pon1(n)])), primero_ = Promise.all(plan.primero.map(n => T_[n].then(() => { if (!trozos[n].d) throw Error('no llega ' + n); }))), tarde = plan.vuelta ? Promise.resolve() : new Promise(s => setTimeout(s, Math.max(0, abre))).then(() => { if (tengo.size < plan.todo.length) { ya1 = true; CA.basta(plan.primero); } });
+    await Promise.race([Promise.all([primero_, Promise.all(Object.values(T_))]), Promise.all([primero_, tarde])]); ya = true; await cadena;
+    const valla = async () => { const s = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0), t = performance.now(); gl.flush(); do await new Promise(s => setTimeout(s, 4)); while (gl.clientWaitSync(s, 0, 0) === gl.TIMEOUT_EXPIRED && performance.now() - t < 4000); gl.deleteSync(s); };
+    const c = elige(), q = quiere(), pasa = plan.vuelta || calma.matches ? [] : [300, 450, 560, 650, 710, FIN].filter(x => CA.hace_falta(c, x, 0).every(n => trozos[n]?.o)), t0 = performance.now(); aire = { f: q, dt: 0 }; U.vq = 1; U.caricia = 0;
+    for (let k = 0; k < pasa.length && performance.now() - t0 < 6000; k++) { dibuja(pasa[k], 0, ...mide(), 1, c); await valla(); CA.avisa('calienta', (k + 1) / pasa.length); }
+    await Promise.all(tramo(q, c, true)); aire = null; dibuja(q, 0, ...mide(), 1, c); await valla(); const e = gl.getError(); if (e) throw Error('error de la gráfica ' + e); CA.avisa('calienta', 1); await CA.termina(); nace = 0;
+  }
   avanza(0); f = obj = quiere(); yAnt = scrollY; if (calma.matches) avanza(0); medir.hidden = !Q.has('medir');
-  window.__directo = { para() { parado = true; cancelAnimationFrame(rAF); quita.abort(); }, get estado() { return { f, obj, cam, nivel, escala, med, nomAct, cargado: Object.keys(trozos).filter(k => trozos[k].o), bajado, memoria: memoria() }; } }; rAF = requestAnimationFrame(cuadro);
+  window.__directo = { para() { parado = true; cancelAnimationFrame(rAF); quita.abort(); }, get estado() { return { f, obj, cam, nivel, escala, med, nomAct, cargado: Object.keys(trozos).filter(k => trozos[k].o), bajado: CA.cuenta.bajado, memoria: memoria() }; } }; rAF = requestAnimationFrame(cuadro);
 }
 cv.addEventListener('webglcontextlost', e => { e.preventDefault(); let n = 1; try { n = sessionStorage.perdido = +(sessionStorage.perdido || 0) + 1; } catch {} n > 1 ? aVideo('la gráfica se cayó', true) : setTimeout(() => location.reload(), 300); });

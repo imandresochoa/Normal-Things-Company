@@ -1,0 +1,72 @@
+// La carga: baja los datos en paralelo y por orden de necesidad, y el logo se dibuja con lo que de verdad va llegando.
+import { DATOS } from './huellas.js?v=f08dc270';
+const $ = s => document.querySelector(s), raiz = document.documentElement, lim = (x, a, b) => Math.min(b, Math.max(a, x)), espera = ms => new Promise(s => setTimeout(s, ms));
+// la película acaba en FIN, con los dos pies en la nieve junto al lobo. Los últimos FRENA fotogramas piden cada vez más scroll: llega, no se corta
+window.__viva = 1;                                      // señal para la red de seguridad de index.html
+export const INI = 24, FIN = 810, FRENA = 40; const U = FIN - INI + FRENA;      // U manda en la altura de #largo: 100 + 1300 · U / 935 lvh
+export const deSitio = p => { const u = lim(p, 0, 1) * U, t = 1 - (u - (U - 2 * FRENA)) / (2 * FRENA); return t >= 1 ? INI + u : FIN - FRENA * t * t; }, alSitio = f => lim((f < FIN - FRENA ? f - INI : U - 2 * FRENA * Math.sqrt(lim(FIN - f, 0, FRENA) / FRENA)) / U, 0, 1);
+export const TOPE = 12000, TERCIO = 312;                 // a los 12 s se abre con el primer tercio; lo demás sigue bajando
+const BASE = ['guion', 'terreno', 'aire', 'ella'], TRAMO = { bisonte: [0, 440], carnero: [430, 740], cancerbero: [678, 960] };
+export const calma = matchMedia('(prefers-reduced-motion: reduce)');
+export const respira = () => new Promise(s => { const t = setTimeout(s, 60); requestAnimationFrame(() => { clearTimeout(t); setTimeout(s); }); });          // deja pintar entre dos trabajos largos
+
+// ---- descargas: seis a la vez, primero lo que hace falta antes
+const cola = new Map(), hecho = {}; let van = 0; export const cuenta = { bajado: 0 };
+async function baja(n, e) {
+  const [v, peso] = DATOS[n] || ['', 1];
+  for (let k = 0; ; k++) {
+    const c = new AbortController(); let t, seco = 0; const vigila = () => { clearTimeout(t); t = setTimeout(() => { seco = 1; c.abort(); }, 15000); };
+    try {
+      vigila(); const r = await fetch(new URL(`escena/${n}.bin?v=${v}`, import.meta.url), { signal: c.signal, priority: e.pri < 1000 ? 'high' : 'low' }); if (!r.ok) throw Error(n + ' ' + r.status);
+      const p = []; let s = 0; for (const l = r.body.getReader(); ;) { const { done, value } = await l.read(); if (done) break; vigila(); p.push(value); s += value.length; hecho[n] = Math.min(1, s / peso); }
+      hecho[n] = 1; cuenta.bajado += s; return await new Blob(p).arrayBuffer();
+    } catch (x) { if (k > 3 || seco && k) throw x; await espera(400 * 2 ** k); } finally { clearTimeout(t); }
+  }
+}
+function sigue() {
+  while (van < 6) { let e = null; for (const x of cola.values()) if (!x.va && (!e || x.pri < e.pri)) e = x; if (!e) return; e.va = 1; van++; baja(e.n, e).then(e.ok, e.no).finally(() => { van--; sigue(); }); }
+}
+function pide(n, pri) { let e = cola.get(n); if (e) { e.pri = Math.min(e.pri, pri); return e; } e = { n, pri }; e.p = new Promise((a, b) => { e.ok = a; e.no = b; }); e.p.catch(() => {}); cola.set(n, e); queueMicrotask(sigue); return e; }
+export function trae(n) { const e = pide(n, 0), x = () => cola.delete(n); e.p.then(x, x); return e.p; }
+export const claves = c => { const K = Object.keys(DATOS).filter(n => n.startsWith('nieve_' + c)).sort(); return K.slice(0, K.findIndex(n => +n.slice(8) >= FIN) + 1); };      // lo que viene después del final no se baja
+export function hace_falta(c, f, largo) {                // la nieve y las bestias que se ven entre f y f + largo
+  const K = claves(c), en = K.map(n => +n.slice(8)); let a = 0; while (a < K.length - 2 && en[a + 1] <= f) a++; let b = a + 1; while (b < K.length - 1 && en[b] < f + largo) b++;
+  return [...K.slice(a, b + 1), ...Object.keys(TRAMO).filter(n => TRAMO[n][0] <= f + largo && TRAMO[n][1] >= f)];
+}
+export function orden(c, f) { const de = n => TRAMO[n] ? TRAMO[n][0] : +n.slice(8), d = n => { const x = de(n) - f; return x < -120 ? 960 - x : Math.max(0, x); }; return [...claves(c), ...Object.keys(TRAMO)].sort((a, b) => d(a) - d(b)); }
+
+// ---- el logo es la barra de carga
+export const plan = { cam: 'H', f: 24, vuelta: false, primero: [], todo: [] }; let real = { baja: 0, prog: 0, sube: 0, calienta: 0 }, quiere = [], p = 0, meta = 0, fin = null, tramos = null, ant = 0, y0 = 0, video = 0, abierta = !raiz.classList.contains('cargando'), pMov = 0, tMov = 0;
+export const avisa = (k, x) => { real[k] = Math.max(real[k], x); };
+export const basta = l => { quiere = [...BASE, ...l]; };  // con esto se abre: el dibujo cuenta solo lo que falta para eso
+function progreso() {
+  if (video) return Math.max(meta, 1 - Math.exp(-(performance.now() - video) / 9000));
+  let a = 0, b = 0; for (const n of quiere) { const q = DATOS[n]?.[1] || 1; a += q * (hecho[n] || 0); b += q; } real.baja = b ? a / b : 0; return .74 * real.baja + .08 * real.prog + .11 * real.sube + .07 * real.calienta;
+}
+function dibujaLogo() { const t = document.querySelectorAll('.casa path'); if (!tramos) { const l = [...t].map(x => x.getTotalLength()), s = l.reduce((a, b) => a + b, 0); let q = 0; tramos = l.map(x => [q / s, (q += x) / s]); } t.forEach((e, i) => { const [a, b] = tramos[i], u = calma.matches ? 1 : lim((p - a) / (b - a), 0, 1); e.style.visibility = u > 0 ? '' : 'hidden'; e.style.strokeDashoffset = 1 - u; }); }
+function late(t) {
+  if (abierta) return; requestAnimationFrame(late); const dt = Math.min(.05, (t - ant) / 1000 || 0); ant = t; meta = Math.max(meta, fin ? 1 : Math.min(.97, progreso()));
+  const d = meta - p; if (meta > pMov + .002) { pMov = meta; tMov = t; } if (document.hidden) tMov = t; if (!fin && t - tMov > 25000) return rinde(); p = Math.min(meta, p + Math.min(Math.max(d * (1 - Math.exp(-dt * 6)), fin ? dt * .3 : 0), dt / (plan.vuelta ? .35 : 1.15))); dibujaLogo(); if (fin && p >= 1) { const f = fin; fin = null; setTimeout(f, plan.vuelta ? 0 : 220); }
+}
+const maxY = () => raiz.scrollHeight - $('#peli').clientHeight, quieto = e => e.preventDefault(), clava = () => { if (Math.abs(scrollY - y0) > 1) scrollTo(0, y0); }, teclas = e => { if ([' ', 'ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'].includes(e.key)) e.preventDefault(); };
+const NO = { passive: false }; let pos = 0; const gira = () => { y0 = Math.round(pos * maxY()); clava(); };
+export function empieza(enDirecto) {
+  let g = 0; try { g = +sessionStorage.peli || 0; } catch {} const t = performance.getEntriesByType('navigation')[0]?.type; try { history.scrollRestoration = 'manual'; } catch {}
+  if (g > 0 && (t === 'back_forward' || t === 'reload')) pos = lim(g, 0, 1); plan.vuelta = t === 'back_forward' && pos > 0; gira();
+  const casa = $('.casa'); casa.classList.add('viva'); if (!abierta) { addEventListener('wheel', quieto, NO); addEventListener('touchmove', quieto, NO); addEventListener('keydown', teclas); addEventListener('scroll', clava); addEventListener('resize', gira); }
+  if (!plan.vuelta && !abierta) casa.classList.add('grande'); $('#largo').setAttribute('aria-busy', 'true');
+  const s = document.createElement('p'); s.id = 'estado'; s.setAttribute('role', 'status'); document.body.append(s); setTimeout(() => { if (!abierta) s.textContent = 'Loading'; }, 400);
+  if (enDirecto) { plan.cam = innerWidth / $('#peli').clientHeight < .82 ? 'V' : 'H'; plan.f = deSitio(pos); plan.primero = hace_falta(plan.cam, plan.f, plan.vuelta ? 0 : TERCIO); plan.todo = orden(plan.cam, plan.f); basta(plan.vuelta ? plan.primero : plan.todo);
+    BASE.forEach((n, i) => pide(n, i)); plan.primero.forEach((n, i) => pide(n, 10 + i)); plan.todo.forEach((n, i) => pide(n, 1000 + i)); } else video = performance.now();
+  if (abierta) return; dibujaLogo(); requestAnimationFrame(late);
+}
+const suelta = () => { abierta = true; raiz.classList.remove('cargando'); $('#largo').removeAttribute('aria-busy'); $('#estado').textContent = ''; removeEventListener('wheel', quieto, NO); removeEventListener('touchmove', quieto, NO); removeEventListener('keydown', teclas); removeEventListener('scroll', clava); removeEventListener('resize', gira); document.querySelectorAll('.casa path').forEach(e => e.removeAttribute('style')); };
+export function rinde() { if (abierta) return; suelta(); $('.casa').classList.remove('grande'); fin?.(); window.__red?.(); }      // nada avanza: imagen fija y enlaces; si luego llega, entra igual
+export const alVideo = () => { video ||= performance.now(); };
+// acaba el dibujo y abre: el mismo logo encoge hasta su esquina
+export async function termina() {
+  if (!abierta) { await new Promise(s => fin = s); if (!abierta) suelta(); } raiz.classList.remove('sin'); const c = $('.casa'); if (!c.classList.contains('grande')) return;
+  if (calma.matches) { c.animate({ opacity: [1, 0] }, { duration: 350, fill: 'forwards' }).finished.then(a => { c.classList.remove('grande'); a.cancel(); c.animate({ opacity: [0, 1] }, 500); }); return; }
+  const a = c.getBoundingClientRect(); c.classList.remove('grande'); const b = c.getBoundingClientRect(); c.classList.add('grande'); const x = a.left + a.width / 2, y = a.top + a.height / 2;
+  c.animate({ transform: [`translate(${-a.width / 2}px,${-a.height / 2}px) scale(1)`, `translate(${b.left - x}px,${b.top - y}px) scale(${b.width / a.width})`] }, { duration: 1500, easing: 'cubic-bezier(.65,0,.12,1)', fill: 'forwards' }).finished.then(m => { c.classList.remove('grande'); m.cancel(); });
+}

@@ -1,3 +1,4 @@
+import { INI, FIN, alSitio, deSitio } from './carga.js?v=73b405ee';
 // Trazos del logo manuscrito, copiados de normal-things-company/lib/logo-strokes.ts
 const LOGO=["M17.2 49.8C16.9 38.2 17.4 24.6 18.6 14.2C20.4 22.8 25.2 37.6 29.4 49.2C29.9 38.4 30.3 24.8 30.9 16.2", "M40.2 26.2C44 27.4 44.6 32.2 44 37.4C43.4 42.4 40.6 44.4 38 44.2C34.4 43.8 32.6 39.6 33 34.6C33.4 29.4 36.2 25.2 39.9 25.6", "M46.4 23.2C45.9 30.4 45.6 37.8 46 45.4", "M46.6 23.4C52.4 22.6 58.2 25.8 57.8 31.6C57.4 36.2 52.2 36.4 47.2 35.6C51.8 38.2 56.4 42.2 60.8 45.8", "M62.2 45.6C62 37.2 62.2 27.4 62.8 21.2C64.6 28.4 66.4 35.2 67.8 39.2C69.2 32.4 70.4 26.2 71.4 21.8C72.6 29.2 73.8 37.6 74.8 45.4", "M77.8 43.2C79.2 35.4 80.8 26.8 82.2 21.4C83.8 26.6 85.8 35.2 87.6 43.4", "M80.2 32.4C81.8 31.8 83.6 31.6 85.4 32", "M90.2 22.8C89.6 28.6 89.2 34.8 89.6 40.4C93.4 40.6 97.6 40.4 101.4 40.8", "M110.4 21.6C115.2 20.4 121.4 19.2 126.6 19.8", "M119.6 21.2C119.8 28.6 120.4 36.4 121.2 43.8", "M129.6 24.2C129.3 30.6 129.2 36.8 129.4 43.2", "M129.6 33.8C131.8 33.4 133.8 33.2 135.8 33.6", "M135.5 24.6C135.8 30.4 136.2 36.8 136.6 42.4", "M138.4 20.2C141.6 19.2 144.8 18.8 147.6 19.6", "M142.8 21.4C142.7 27.6 143 34.2 143.6 40.2", "M139.2 42.4C142.6 43.2 145.8 43.8 148.4 44.6", "M149.6 40.6C149.4 33.8 149.8 26.6 150.4 22.2C152.2 27.8 154.6 34.6 156.6 40.2C156.9 34.2 157.2 27.4 157.8 22.6", "M168.4 21.6C164.2 19.4 161.2 23.2 161.4 28.8C161.6 34.6 165.2 38.2 169.2 37.4C169 34.8 167.4 33.4 165.2 33.6", "M178.2 19.2C173.2 17.4 170.4 21.4 171.8 26.2C174.4 31.6 178.6 35.4 177.2 40.4C175.6 44.6 171.2 44.8 170.2 42.6", "M64.4 58.2C58.6 55.6 52.8 59.8 52.6 67.2C52.6 74.2 58.2 77.8 64.8 76.4", "M74.2 60.2C78.4 61.2 79.2 66.2 78.6 70.8C77.8 74.8 74.8 75.8 72.2 75.2C68.8 74.4 68.2 69.6 68.8 64.8C69.6 60.6 72.2 59.2 74.6 59.6", "M81.4 74.2C81.2 68.2 81.4 62.2 82.2 58.4C83.6 63.2 84.8 67.8 85.6 70.6C86.6 66.2 87.6 61.4 88.8 58.8C89.6 63.4 90 69.2 90.3 74.6", "M92.4 54.2C93.2 61.2 94.4 68.6 95.4 75.2", "M92.6 54.4C98.2 53.2 102.8 56.6 102.2 61.8C101.6 66.2 97.2 67.2 94.2 66.4", "M103.6 75.4C105.2 68.4 106.6 62.2 107.8 59C109.2 62.4 111 68.6 112.6 76.2", "M105.6 68.2C107.4 67.6 109.2 67.6 110.8 68.4", "M113.8 74.6C113.4 68.2 113.8 62.2 114.6 58.2C116.4 62.8 119.2 68.6 121.6 74.2C122.1 69.2 122.6 63.4 123.3 58.4", "M133.6 57.4C132.4 61.6 131.4 65.2 130.6 68.2", "M127.6 57.6C128.8 62.2 129.8 65.8 130.6 68.2C130.2 72.4 129.2 76.8 128.2 80.2"];
 
@@ -128,7 +129,7 @@ class Fijas {
 const $ = s => document.querySelector(s), Q = new URLSearchParams(location.search);
 const cv = $('#peli'), casa = $('.casa'), nombre = $('#nombre'), legal = $('#legal'), els = [...document.querySelectorAll('.bestia')];
 const calma = matchMedia('(prefers-reduced-motion: reduce)');
-casa.innerHTML = `<svg viewBox="6 8 176 74" aria-hidden="true">${LOGO.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
+if (!casa.firstChild) casa.innerHTML = `<svg viewBox="6 8 176 74" aria-hidden="true">${LOGO.map((d, i) => `<path pathLength="1" style="--i:${i}" d="${d}"/>`).join('')}</svg>`;
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), ss = (a, b, x) => (x = lim((x - a) / (b - a), 0, 1), x * x * (3 - 2 * x));
 
 const VS = `#version 300 es
@@ -193,7 +194,7 @@ async function trae(c) {
   for (let k = 0; ; k++) {
     try {
       const r = await fetch(`datos/${c}/indice.json`); if (!r.ok) throw r.status;
-      const i = await r.json(), im = new Image(), b = await fetch(`datos/${c}/borrador.webp`); if (!b.ok) throw b.status; const u = im.src = URL.createObjectURL(await b.blob()); await im.decode(); URL.revokeObjectURL(u); return [i, im];          // como dato, no como enlace: vale también en un marco aislado
+      const i = await r.json(); i.n = Math.min(i.n, FIN + 1); const im = new Image(), b = await fetch(`datos/${c}/borrador.webp`); if (!b.ok) throw b.status; const u = im.src = URL.createObjectURL(await b.blob()); await im.decode(); URL.revokeObjectURL(u); return [i, im];          // como dato, no como enlace: vale también en un marco aislado
     } catch { await new Promise(s => setTimeout(s, Math.min(8000, 500 * 2 ** k))) }
   }
 }
@@ -228,13 +229,13 @@ async function cambia(c) {
 // ---- el tiempo de la película
 let f = 0, obj = 0, dir = 1, quieto = 0, yAnt = 0, T = 0, ant = 0, sucio = true, nit = 0, ultima = null, entra = 0, caricia = 0, sobre = null, lento = .016, n = 0, poseA = 0, poseB = 0, fundido = 1;
 const maxY = () => document.documentElement.scrollHeight - cv.clientHeight;      // la barra de Safari no mueve la película
-const INI = 24;                       // se empieza aquí: en el 0 una ráfaga la tapa
-const sitio = x => lim((x - INI) / (ind.n - 1 - INI), 0, 1);
-const quiere = () => INI + lim(scrollY / Math.max(1, maxY()), 0, 1) * (ind.n - 1 - INI);
+// INI, en carga.js                        // se empieza aquí: en el 0 una ráfaga la tapa
+const sitio = alSitio;
+const quiere = () => deSitio(scrollY / Math.max(1, maxY()));
 let resto = 0, qAnt = null;           // lo que ella adelanta al terminar el paso: se gasta con la rueda, así que nunca vuelve atrás
 // al soltar, ella termina el paso: la película sigue hasta el siguiente fotograma con los dos pies en la nieve
 function apoyo(x) {
-  if (x < INI + 2 || x > ind.n - 8) return x; const a = ind.apoyos;
+  if (x < INI + 2 || x >= FIN) return x; const a = ind.apoyos; if (dir > 0 && x > 795) return FIN;
   if (dir > 0) { for (const p of a) if (p - 1 >= x) return p - 1; return x } for (let i = a.length - 1; i >= 0; i--) if (a[i] - 1 <= x) return a[i] - 1; return x;
 }
 function avanza(dt) {
@@ -324,7 +325,7 @@ function rotula(rec, b, quien, f) {
     x0 = lim(x0 - p, 0, w); x1 = lim(x1 + p, 0, w); y0 = lim(y0 - p, 0, h); y1 = lim(y1 + p, 0, h); const ww = Math.max(44, x1 - x0), hh = Math.max(44, y1 - y0);
     e.style.transform = `translate(${lim((x0 + x1 - ww) / 2, 0, w - ww).toFixed(1)}px,${lim((y0 + y1 - hh) / 2, 0, h - hh).toFixed(1)}px)`; e.style.width = ww.toFixed(1) + 'px'; e.style.height = hh.toFixed(1) + 'px';
   }
-  legal.classList.toggle('esta', f > ind.n - 14);
+  legal.classList.toggle('esta', f > FIN - 8);
   const nn = quien ? ind.bestias[quien].nombre : ''; if (nn !== nomAct) { nomAct = nn; if (nn) nombre.textContent = nn; nombre.classList.toggle('esta', !!nn) }
 }
 let vel = 0, fAnt = 0;
