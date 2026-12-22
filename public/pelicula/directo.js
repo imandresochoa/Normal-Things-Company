@@ -1,6 +1,6 @@
 import * as SH from './sombras.js?v=7b1cce02';
 import * as CA from './carga.js?v=c1a0b71c';
-import { aVideo, guarda } from './respaldo.js?v=ccb31dbd';
+import { aVideo, guarda } from './respaldo.js?v=0d49496d';
 import { DATOS } from './huellas.js?v=752d0bc7';
 import { creaPaso } from './paso.js?v=0a3fcd39';
 import { creaMelena } from './melena.js?v=511513f1';
@@ -326,7 +326,7 @@ if (Q.has('f')) {                                        // un fotograma exacto,
   addEventListener('keydown', ev => { if (ev.key.toLowerCase() === 'm' && !ev.metaKey && !ev.ctrlKey && !ev.altKey) medir.hidden = !medir.hidden; }, S); let toques = [];
   // al girar el teléfono cambia la cámara, no el momento; y al volver de Legal se sigue donde se estaba
   let largo = maxY(); const situa = p => { largo = maxY(); scrollTo(0, p * largo); P_.situa(quiere(), scrollY); }; addEventListener('resize', () => { if (Math.abs(maxY() - largo) > 2) situa(sitio(obj)); }, S);
-  addEventListener('pagehide', () => { try { sessionStorage.peli = sitio(f); } catch {} }, S);
+  addEventListener('pagehide', () => { try { const m = maxY(); if (m > 1) sessionStorage.peli = lim(scrollY / m, 0, 1); } catch {} }, S);
   // ---- antes de abrir: lo del primer tercio en la gráfica (o, si se hace tarde, lo justo para empezar) y todos los programas usados una vez
   const vista = n => { const [a, b] = PG.bestias[n.slice(0, -2).toUpperCase()].visible; return f > a - 60 && f < b + 20; };
   async function trabaja() {                             // con la película abierta: lo que queda, por orden de cercanía y a trozos pequeños

@@ -362,7 +362,7 @@ addEventListener('resize', () => { if (!ind) { if (cam) pon(elige()); return } c
 calma.addEventListener('change', () => sucio = true);
 
 // al volver de Legal se sigue donde se estaba
-const nota = () => { try { sessionStorage.peli = ind ? sitio(f) : 0 } catch {} }, vuelve = () => { try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()) } catch {} };
+const nota = () => { try { const m = maxY(); if (m > 1) sessionStorage.peli = lim(scrollY / m, 0, 1) } catch {} }, vuelve = () => { try { const p = +sessionStorage.peli, t = performance.getEntriesByType('navigation')[0]?.type; if (p > 0 && t === 'back_forward' && scrollY < 2) scrollTo(0, p * maxY()) } catch {} };
 addEventListener('pagehide', nota);
 addEventListener('visibilitychange', () => document.hidden || rollo?.reanima?.());
 if (gl) { prepara(); fetch('datos/hay.json').then(r => r.json()).then(h => { hay = h }, () => {}).then(() => pon(elige())).then(() => { vuelve(); largo = maxY(); f = obj = quiere(); poseA = poseB = Math.round(Math.round(f / 47.95) * 47.95); if (calma.matches) f = poseB; yAnt = scrollY; requestAnimationFrame(cuadro) }) }
