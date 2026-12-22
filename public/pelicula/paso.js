@@ -1,6 +1,6 @@
 // Del scroll al instante de la película: un muelle con amortiguación crítica que nunca se pasa ni devuelve la película.
 // Su firmeza depende de la mano: dedo pegado, casi directo; trackpad, que ya trae inercia, firme; rueda y teclas, blando.
-import { INI, FIN } from './carga.js?v=220a2ebd';
+import { INI, FIN } from './carga.js?v=c1a0b71c';
 const lim = (x, a, b) => Math.min(b, Math.max(a, x)), MANO = { dedo: 17, suelto: 9, pad: 13, rueda: 7.5, tecla: 6 }, VMAX = 260;      // VMAX: fotogramas por segundo, para Inicio, Fin y saltos largos
 export function creaPaso(apoyos, f0, y0) {
   const s = { f: f0, obj: f0, vel: 0, quieto: 1, dir: 1, mano: 'rueda' }; let w = 9, resto = 0, vr = 0, meta = 0, qAnt = f0, yAnt = y0, ancla = y0, tPad = -1e9;
